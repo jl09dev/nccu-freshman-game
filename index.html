@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>政大新生大冒險</title>
+  <meta name="claude:search" content="像素風格的校園角色扮演遊戲，玩家扮演大學新生，在俯視角地圖上一格一格走動，找 NPC 對話接任務。介面有對話框、任務清單、徽章和手機方向鍵，類似寶可夢 GBA 版的走地圖玩法。">
+  <meta name="theme-color" content="#1d2b1f">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+</head>
+<body>
+  <div id="game"></div>
+
+  <!-- 開始畫面 -->
+  <section id="title" class="panel center" hidden>
+    <h1>政大新生大冒險</h1>
+    <p>解任務，學會大一新生的必備技能！</p>
+    <p class="small">你是哪個學院的新生？</p>
+    <div id="college-list" class="grid"></div>
+    <button id="continue-btn" class="pixel-btn ghost" hidden>繼續上次的進度</button>
+    <p class="small muted">電腦：方向鍵／WASD 移動，空白鍵互動<br>手機：下方按鈕</p>
+  </section>
+
+  <!-- 左上角任務提示 -->
+  <aside id="hud" hidden>
+    <div id="hud-chapter"></div>
+    <div id="hud-quest"></div>
+    <div id="hud-hint"></div>
+    <div id="hud-side"></div>
+  </aside>
+
+  <!-- 右上角按鈕 -->
+  <div id="top-btns" hidden>
+    <button id="btn-log" class="pixel-btn">任務</button>
+    <button id="btn-reset" class="pixel-btn ghost">重新開始</button>
+  </div>
+
+  <!-- 對話框 -->
+  <section id="dialog" class="panel" hidden>
+    <p id="dialog-text"></p>
+    <span class="blink">▼</span>
+  </section>
+
+  <!-- 任務清單 -->
+  <section id="log" class="panel center" hidden>
+    <div id="log-body"></div>
+    <button id="log-close" class="pixel-btn">關閉</button>
+  </section>
+
+  <!-- 小遊戲（目前是佔位版） -->
+  <section id="minigame" class="panel center" hidden>
+    <h2 id="mg-title"></h2>
+    <p class="small muted">🚧 小遊戲製作中，之後會做成：</p>
+    <p id="mg-plan"></p>
+    <button id="mg-done" class="pixel-btn">先跳過，算完成</button>
+  </section>
+
+  <div id="toast" hidden></div>
+
+  <!-- 手機按鈕 -->
+  <div id="touch" hidden>
+    <div id="dpad">
+      <button data-dir="up" class="up" aria-label="上">▲</button>
+      <button data-dir="left" class="left" aria-label="左">◀</button>
+      <button data-dir="right" class="right" aria-label="右">▶</button>
+      <button data-dir="down" class="down" aria-label="下">▼</button>
+    </div>
+    <button id="btn-a" aria-label="互動">A</button>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
