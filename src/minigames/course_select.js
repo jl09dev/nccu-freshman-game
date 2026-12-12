@@ -10,6 +10,7 @@
 //       → 遞補&登記清單排選課排序 → 儲存 → 結束登記 → 分發 → 看選課清單／落退選清單／課表
 
 import { el, button, howToPlay, showResult, loadCss } from './_common.js';
+import { newGuideState, guidePage } from './course_guide.js';
 
 const DAYS = ['一', '二', '三', '四', '五'];
 const DAY_EN = { 一: 'mon', 二: 'tue', 三: 'wed', 四: 'thu', 五: 'fri' };
@@ -51,13 +52,15 @@ const overlaps = (a, b) => a.day === b.day && [...a.periods].some((p) => b.perio
 
 export function run(root, done) {
   loadCss(new URL('./course_select.css', import.meta.url));
+  loadCss(new URL('./course_guide.css', import.meta.url));
   let s; // 遊戲狀態，start() 時重設
   let returned = false;
 
   function newState() {
     return {
       phase: 'register', // register = 登記中；result = 分發完成
-      top: 'reg', // 上方功能鍵：reg 選課登記 / search 課表查詢
+      top: 'reg', // 上方功能鍵：reg 選課登記 / search 課表查詢 / must 必修科目查詢（教學）
+      guide: newGuideState(), // 必修科目查詢裡的教學頁（course_guide.js）
       tab: 'track', // 選課登記的頁籤
       hints: true,
       tracked: [], // 追蹤清單（加入就生效，跟真的系統一樣）
@@ -103,6 +106,9 @@ export function run(root, done) {
     const onTab = (id) => s.top === 'reg' && s.tab === id;
     const goTab = (id, label) => (s.top !== 'reg' ? '[data-top="reg"]' : (onTab(id) ? null : `[data-tab="${id}"]`)) || label;
     if (s.phase === 'result') return ['分發完成！看看「選課清單」和「落退選清單」，再按「看結算」。', '.cs-end button'];
+    if (s.top === 'must' && !s.tracked.length) {
+      return ['先看看自己有哪些必修、通識怎麼修。看完按上面的「課表查詢」去找課。', '[data-top="search"]'];
+    }
     if (!s.tracked.length) {
       return s.top === 'search'
         ? ['在下面的課程表找想上的課，按「加入追蹤」。', '.cs-add']
@@ -156,6 +162,7 @@ export function run(root, done) {
       topButtons(),
     );
     if (s.top === 'search') wrap.append(searchPage());
+    else if (s.top === 'must') wrap.append(guidePage(s.guide, render));
     else wrap.append(regPage());
     root.append(wrap);
     updateHint();
@@ -171,7 +178,7 @@ export function run(root, done) {
       'data-top': id,
       class: `cs-top-btn${s.top === id ? ' on' : ''}`,
       onclick: () => {
-        if (id === 'reg' || id === 'search') { s.top = id; render(); return; }
+        if (id === 'reg' || id === 'search' || id === 'must') { s.top = id; render(); return; }
         dialog([`「${label}」這次練習用不到。`, '要找課請按「課表查詢」，要登記請按「選課登記」。']);
       },
     }, label)));
@@ -477,7 +484,7 @@ export function run(root, done) {
 
   function start() {
     s = newState();
-    s.top = 'search';
+    s.top = 'must'; // 先看必修科目查詢的教學，再去課表查詢找課
     render();
   }
 
@@ -486,6 +493,7 @@ export function run(root, done) {
     sim: true,
     steps: [
       `目標：${GOAL_TEXT}。`,
+      '先看「必修科目查詢」：教你怎麼查自己的必修、通識學分怎麼修，最後有小測驗。',
       '「課表查詢」找課，按「加入追蹤」。追蹤清單只是購物車，放進去不等於選課。',
       '「追蹤清單」勾「加入我的登記清單」，再按「儲存並執行目前設定」。',
       '「遞補&登記清單」排選課排序（01～99，不能重複），熱門課排前面，記得再儲存。',

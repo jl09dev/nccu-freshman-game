@@ -1,0 +1,30 @@
+/* 選課教學（course_guide.js）：怎麼查必修、通識怎麼修、小測驗 */
+.cg-lead { margin: 0 0 8px; font-weight: bold; color: #3b2a20; }
+.cg-h { margin: 12px 0 6px; font-size: 15px; border-left: 4px solid #2f6f9f; padding-left: 6px; }
+.cg-steps { margin: 4px 0 8px; padding-left: 1.4em; line-height: 1.7; }
+.cg-box { margin: 8px 0; padding: 8px 10px; background: #eef5fb; border: 1px solid #b7cfe3; border-radius: 6px; line-height: 1.7; }
+.cg-box ul, .cg-box ol { margin: 4px 0; padding-left: 1.4em; }
+.cg-table { min-width: 0; }
+.cg-small { color: #666; font-size: 12px; }
+.cs-table.cg-table tbody tr.cg-now td { background: #ffe3dd; font-weight: bold; }
+.cs-table.cg-table tbody tr.cg-now td:first-child { box-shadow: inset 3px 0 0 #b3261e; }
+.cs-table.cg-table tbody tr.cg-over td { background: #fff1c2; }
+.cs-table.cg-table tbody tr.cg-short td { background: #ffe3dd; }
+.cg-next { margin-top: 10px; text-align: right; }
+
+.cg-q { margin: 10px 0; padding: 8px; border: 1px solid #c9c9c9; border-radius: 6px; background: #fafafa; }
+.cg-q-text { font-weight: bold; margin-bottom: 6px; }
+.cg-opts { display: flex; flex-direction: column; gap: 6px; }
+.cg-opt {
+  min-height: 44px; padding: 6px 10px; text-align: left; font: inherit;
+  border: 1px solid #8a8a8a; border-radius: 6px; background: #fff; color: #222;
+}
+.cg-opt:disabled { cursor: default; opacity: .75; }
+.cg-opt.right { border-color: #3b6d11; background: #e3f2d3; opacity: 1; font-weight: bold; }
+.cg-opt.wrong { border-color: #b3261e; background: #fbe0dc; opacity: 1; }
+.cg-why { margin-top: 6px; font-size: 13px; line-height: 1.6; }
+.cg-why.ok { color: #3b6d11; }
+.cg-why.no { color: #b3261e; }
+.cg-score { text-align: center; }
+.cg-score .cs-mini { margin-left: 8px; }
+.cg-opt:focus-visible { outline: 3px solid #235fa4; outline-offset: 2px; }
