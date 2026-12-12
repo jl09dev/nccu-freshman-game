@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>小遊戲測試頁</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* 測試頁：背景不用遊戲地圖，直接把小遊戲面板放在中間 */
+    #test-bar { position: fixed; z-index: 30; left: 8px; bottom: 8px; color: #fff; font-size: 13px; }
+    #test-bar a { color: #f4d35e; margin-right: 8px; }
+  </style>
+</head>
+<body>
+  <!-- 不用跑整個遊戲，直接測一個小遊戲：minigame-test.html?id=dorm_lottery -->
+  <section id="minigame" class="panel center running">
+    <div id="mg-root"></div>
+  </section>
+  <div id="test-bar"></div>
+  <div id="toast" hidden></div>
+
+  <script type="module">
+    const ids = ['_template', 'student_id', 'open_mail', 'dorm_lottery', 'course_select', 'register', 'health_check', 'wifi', 'magpie'];
+    const id = new URLSearchParams(location.search).get('id') || '_template';
+    const bar = document.getElementById('test-bar');
+    bar.innerHTML = '測試：' + ids.map((i) => `<a href="?id=${i}">${i}</a>`).join('');
+    const root = document.getElementById('mg-root');
+    try {
+      const mod = await import(`./src/minigames/${id}.js`);
+      let finished = false;
+      const cleanup = mod.run(root, (result) => {
+        if (finished) return;
+        finished = true;
+        if (typeof cleanup === 'function') cleanup();
+        root.innerHTML = '';
+        const pre = document.createElement('pre');
+        pre.textContent = '✅ done() 被呼叫了，結果：\n' + JSON.stringify(result, null, 2);
+        root.append(pre);
+        console.log('done()', result);
+      }, { quest: null });
+    } catch (err) {
+      root.textContent = `找不到 src/minigames/${id}.js（還沒做），或載入時出錯：${err}`;
+      console.error(err);
+    }
+  </script>
+</body>
+</html>

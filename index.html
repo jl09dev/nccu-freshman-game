@@ -55,12 +55,15 @@
     <button id="log-close" class="pixel-btn">關閉</button>
   </section>
 
-  <!-- 小遊戲（目前是佔位版） -->
+  <!-- 小遊戲：做好的畫在 #mg-root，還沒做的顯示 #mg-placeholder -->
   <section id="minigame" class="panel center" hidden>
-    <h2 id="mg-title"></h2>
-    <p class="small muted">🚧 小遊戲製作中，之後會做成：</p>
-    <p id="mg-plan"></p>
-    <button id="mg-done" class="pixel-btn">先跳過，算完成</button>
+    <div id="mg-placeholder" hidden>
+      <h2 id="mg-title"></h2>
+      <p class="small muted">🚧 小遊戲製作中，之後會做成：</p>
+      <p id="mg-plan"></p>
+      <button id="mg-done" class="pixel-btn">先跳過，算完成</button>
+    </div>
+    <div id="mg-root" hidden></div>
   </section>
 
   <div id="toast" hidden></div>

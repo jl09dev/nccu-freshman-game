@@ -16,6 +16,8 @@ python3 -m http.server 8000
 
 然後打開 http://localhost:8000
 
+只想測一個小遊戲：打開 http://localhost:8000/minigame-test.html?id=dorm_lottery（換成其他小遊戲 id）
+
 或是用 VS Code 的 Live Server 外掛，在 `index.html` 上按右鍵 → Open with Live Server。
 
 ## 章節

@@ -62,19 +62,26 @@ python3 -m http.server 8000
 每個小遊戲做成一個獨立檔案 `src/minigames/<id>.js`，匯出一個函式：
 
 ```js
-// src/minigames/course_select.js
-export function run(root, done) {
+// src/minigames/dorm_lottery.js
+import { el, button, howToPlay, showResult, loadCss } from './_common.js';
+
+export function run(root, done, ctx) {
   // root：一個空的 <div>，小遊戲的 HTML 全部畫在裡面
-  // done({ success: true/false, ... })：玩完時呼叫一次
+  // done({ success: true/false, ... })：玩家按「回到校園」時呼叫一次
+  // 有計時器、鍵盤監聽的話，回傳一個清理函式
 }
 ```
 
-然後修改 `MinigameScene.js`：
-- 有對應的模組 → 清空 `#minigame` 面板內容、建一個 root div、呼叫 `run(root, done)`
-- 沒有對應模組 → 維持現在的佔位畫面
-- 用動態 `import('../minigames/' + id + '.js')`，失敗就退回佔位畫面
+- `MinigameScene.js` 已經會用動態 `import('../minigames/<id>.js')` 自動載入；找不到檔案就顯示佔位畫面。**新增小遊戲不用改它。**
+- 共用小工具在 `src/minigames/_common.js`（怎麼玩畫面、結果畫面、按鈕、點錯提示、載入 CSS），範本在 `src/minigames/_template.js`。
+- 小遊戲自己的樣式放 `src/minigames/<id>.css`，用 `loadCss(new URL('./<id>.css', import.meta.url))` 載入。
+- **單獨測一個小遊戲**：開 `python3 -m http.server 8000`，打開 `http://localhost:8000/minigame-test.html?id=<id>`。
 
-**第一次做小遊戲時，先把這個介面改好**（任務 B 的第一步）。
+### 好幾個人（Claude、Codex）同時做的時候
+- 每個小遊戲只新增自己的檔案：`src/minigames/<id>.js`、`<id>.css`
+- **不要改**：`src/scenes/`、`src/ui/`、`src/data/`、`index.html`、`style.css`、`src/minigames/_common.js`、`minigame-test.html`、`assets/`
+- 每個任務一個分支、一個 PR，PR 說明寫 `Closes #<issue 編號>`，**不要自己合併到 main**
+- 任務分工看 GitHub issues：標籤 `codex` 給 Codex、`claude` 給 Claude、`你來做` 給使用者
 
 小遊戲共同要求：
 - 手機（寬 360px）和電腦都能操作，按鈕至少 44px 高
@@ -82,17 +89,21 @@ export function run(root, done) {
 - 失敗可以重來，不會卡死
 - 結束時顯示結果，再按「回到校園」才呼叫 `done`
 
-## 6. 任務清單（照順序做）
+## 6. 任務清單
+
+每個任務都有對應的 GitHub issue（括號裡的編號）。小遊戲 C～F 可以同時做，互不衝突。
 
 ### ✅ 已完成
 - 地圖（山下、山上）、走路、電梯／好漢坡切換、對話、主線 5 章、支線 3 個、存檔、徽章、通關碼、手機按鈕
+- 任務 G：換成 Ninja Adventure 像素素材、小地圖、三種房子和門口名牌
+- 小遊戲共用入口（#1）：動態載入、`_common.js`、測試頁
 
-### 任務 A：部署到 GitHub Pages
+### 任務 A：部署到 GitHub Pages（#2，你來做）
 - 確認 repo 是 public，在 Settings → Pages 選 `main` branch、`/ (root)`
 - 更新 README 的遊戲網址
 - 在手機上實際打開測試
 
-### 任務 B：選課志願序小遊戲 `course_select` ⭐ 最重要
+### 任務 B：選課志願序小遊戲 `course_select` ⭐ 最重要（#3，Claude）
 **目標：讓新生真的學會政大選課系統怎麼用。** 版面和流程要盡量照真實系統。
 
 **參考資料**：使用者會把真實選課系統的截圖放在 `reference/course-system/`（已遮掉個資）。**先看完截圖再動手**，畫面的欄位、按鈕名稱、清單名稱都照截圖。截圖還沒放進來的話，就先停下來問使用者。
@@ -117,34 +128,34 @@ export function run(root, done) {
 - 結算畫面：列出每門課選上／沒選上，**以及原因**（志願太後面、衝堂被擠掉、根本沒加進登記清單、忘記儲存……）
 - 第一次玩建議有引導箭頭或提示
 
-### 任務 C：宿舍抽籤 `dorm_lottery`
+### 任務 C：宿舍抽籤 `dorm_lottery`（#4，Codex）
 - 先排宿舍志願：自九、莊一、莊九、自十、自五～八（優缺點寫在選項上，例如「自九：獨立書桌床，但在山上、潮濕」）
 - 抽籤動畫 → 結果
 - 劇情固定讓玩家住自強宿舍（`quests.js` 的後續對話是這樣寫的），抽籤結果只影響一句對話也可以
 
-### 任務 D：新生體檢 `health_check`
+### 任務 D：新生體檢 `health_check`（#5，Codex）
 - 體檢站裡有 3～4 個檢查站（身高體重、視力、血壓、抽血）
 - 照指定順序點擊／走到每一站，順序錯會被護理師叫回去
 - 完成會設定 `healthDone` 旗標（`quests.js` 已經寫好，不用改）
 
-### 任務 E：躲藍鵲 `magpie`（支線）
+### 任務 E：躲藍鵲 `magpie`（支線）（#6，Codex）
 - 橫向閃避小遊戲：玩家在畫面下方左右移動，藍鵲從上面俯衝
 - 撐過 15 秒算贏，但劇情上學生證還是會被叼走（`after` 對話已寫好）
 - 手機用左右按鈕，電腦用方向鍵
 
-### 任務 F：其他佔位小遊戲改成「簡化示意畫面」
+### 任務 F：其他佔位小遊戲改成「簡化示意畫面」（#7，Codex）
 `student_id`、`open_mail`、`register`、`wifi`：
 - 做成模擬的系統畫面，照步驟點按鈕（例如：個人設定 → 進階設定 → 開通帳號）
 - 點錯按鈕會跳提示
 - 標題寫「模擬練習」
 
-### 任務 G：換成像素素材
+### 任務 G：換成像素素材（✅ 已完成）
 - 用 CC0 授權的 16×16 俯視角素材，例如 Kenney「Tiny Town」或 Pixel-boy「Ninja Adventure」
 - **不要用寶可夢官方素材**（有版權）
 - 素材放 `assets/`，在 README 寫上來源和授權
 - 在 `BootScene.js` 改成 `this.load.image()`／`spritesheet()`，**texture key 要維持一樣**（`tile-0`～`tile-9`、`player-up/down/left/right`、`npc-down`、`dog-down`、`magpie-down`、`sign-down`），這樣其他檔案不用改
 
-### 任務 H：收尾
+### 任務 H：收尾（#9，Claude）
 - 手機實測：對話框不要擋住方向鍵、橫向畫面也能玩
 - 加音效（可選）
 - README 補上截圖和遊戲說明

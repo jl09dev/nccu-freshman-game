@@ -106,3 +106,20 @@ h3 { margin: 14px 0 6px; font-size: 15px; text-align: left; color: #2f5d9e; }
   #hud { max-width: calc(100vw - 222px); font-size: 12px; }
   #hud-quest { font-size: 13px; }
 }
+
+/* ---------- 小遊戲共用樣式（每個小遊戲自己的樣式放 src/minigames/<id>.css） ---------- */
+#minigame { touch-action: pan-y; }
+#minigame.running { width: min(96vw, 720px); max-height: 92vh; text-align: left; padding: 12px 14px; }
+#mg-root { font-size: 15px; line-height: 1.6; }
+#mg-root input, #mg-root select, #mg-root textarea { font: inherit; -webkit-user-select: text; user-select: text; touch-action: auto; }
+.mg-btn { min-height: 44px; }
+.mg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mg-center { text-align: center; }
+.mg-howto { text-align: left; background: #fff; border: 2px dashed #b9a77f; border-radius: 6px; padding: 8px 12px; margin: 8px 0 12px; }
+.mg-howto ol { margin: 4px 0; padding-left: 22px; }
+.mg-sim-tag { display: inline-block; font-size: 12px; background: #c8554a; color: #fff; border-radius: 4px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
+.mg-result { text-align: center; }
+.mg-result .big { font-size: 40px; margin: 6px 0; }
+.mg-result ul { text-align: left; display: inline-block; margin: 6px auto 12px; }
+.mg-ok { color: #3b6d11; }
+.mg-bad { color: #b3261e; }
