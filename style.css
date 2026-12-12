@@ -67,6 +67,8 @@ h3 { margin: 14px 0 6px; font-size: 15px; text-align: left; color: #2f5d9e; }
 #log li.locked { color: #aaa; }
 .badge { display: inline-block; margin: 3px; padding: 3px 8px; background: #faeeda; border: 2px solid #ba7517; border-radius: 4px; font-size: 13px; }
 #log-close, #mg-done { margin-top: 14px; }
+.log-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.log-btns .pixel-btn { margin-top: 14px; min-height: 44px; }
 
 #toast {
   position: fixed; z-index: 20; left: 50%; top: 22%; transform: translateX(-50%);
@@ -84,27 +86,32 @@ h3 { margin: 14px 0 6px; font-size: 15px; text-align: left; color: #2f5d9e; }
 #dpad .left { left: 0; top: 44px; }
 #dpad .right { right: 0; top: 44px; }
 #btn-a { position: static; width: 64px; height: 64px; border-radius: 50%; font-size: 22px; font-weight: bold; pointer-events: auto; background: #c8554acc; color: #fff; }
-/* 有滑鼠的電腦就把按鈕縮小一點、變淡 */
+/* 有滑鼠的電腦：手機按鈕變淡，對話框放低一點 */
 @media (hover: hover) and (pointer: fine) {
   #touch { opacity: .55; }
-  #minimap {
-  position: fixed; z-index: 5; right: 8px; top: 52px; width: min(38vw, 190px);
-  background: #000a; border: 2px solid #3b2a20; border-radius: 6px; padding: 4px; cursor: pointer;
-}
-#minimap canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; border-radius: 3px; }
-#mm-note { color: #fff; font-size: 11px; line-height: 1.4; margin-top: 3px; }
-#minimap.big {
-  z-index: 12; left: 50%; right: auto; top: 50%; transform: translate(-50%, -50%);
-  width: min(94vw, 680px); padding: 8px; background: #000d;
-}
-#minimap.big #mm-note { font-size: 14px; }
-
-#dialog { bottom: 24px; }
+  #dialog { bottom: 24px; }
 }
 /* 手機直式：右上角有三顆按鈕和小地圖，任務提示窄一點才不會疊在一起 */
 @media (max-width: 560px) {
   #hud { max-width: calc(100vw - 222px); font-size: 12px; }
   #hud-quest { font-size: 13px; }
+}
+/* 手機橫式：畫面很矮，對話框改放在方向鍵和 A 鍵中間（不會蓋住按鈕），小地圖和任務提示縮小 */
+@media (orientation: landscape) and (max-height: 520px) {
+  #dialog {
+    left: 168px; right: 100px; bottom: 10px; transform: none; width: auto;
+    min-height: 0; max-height: 46vh; overflow-y: auto;
+    font-size: 15px; line-height: 1.5; padding: 10px 14px 18px;
+  }
+  #touch { bottom: 8px; }
+  #hud { max-width: min(40vw, 300px); font-size: 12px; padding: 6px 8px; }
+  #hud-quest { font-size: 13px; }
+  #top-btns .pixel-btn { font-size: 12px; padding: 4px 8px; }
+  #minimap { top: 44px; width: min(24vw, 150px); }
+  #minimap.big { width: min(94vw, 118vh); } /* 放大的地圖整張塞得進矮螢幕 */
+  .center { max-height: 90vh; padding: 10px 14px; }
+  #minigame.running { max-height: 94vh; }
+  #toast { top: 12%; }
 }
 
 /* ---------- 小遊戲共用樣式（每個小遊戲自己的樣式放 src/minigames/<id>.css） ---------- */
