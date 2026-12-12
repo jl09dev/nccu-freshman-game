@@ -15,3 +15,92 @@
 .health-check .health-eye span { display: inline-block; font: bold 64px/1 monospace; }
 .health-check .health-directions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 @media (max-width: 480px) { .health-check .health-layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* ───── 各站的示意圖（純 CSS 像素風） ───── */
+.health-check .hc-scene { position: relative; margin: 8px 0; padding: 10px; background: #fffdf4; border: 3px solid #3b2a20; image-rendering: pixelated; }
+.health-check .hc-nurse { margin: 8px 0; }
+.health-check .hc-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.health-check .hc-display { background: #1d2b1d; color: #7cff8a; font: bold 15px/1.5 monospace; padding: 6px 10px; border: 3px solid #3b2a20; min-width: 150px; }
+.health-check .hc-display b { display: inline-block; min-width: 4.5ch; text-align: right; }
+
+/* 身高體重機 */
+.health-check .hc-height { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 170px auto auto; column-gap: 12px; row-gap: 6px; }
+.health-check .hc-ruler { grid-row: 1; grid-column: 1; display: flex; gap: 4px; height: 170px; }
+.health-check .hc-ticks { display: flex; flex-direction: column; justify-content: space-between; font: 11px/1 monospace; color: #6b5a45; text-align: right; }
+.health-check .hc-pole { position: relative; width: 70px; height: 100%; background: linear-gradient(90deg, #c9c3b4 0 10px, transparent 10px); }
+.health-check .hc-headbar { position: absolute; left: 0; width: 46px; height: 6px; background: #3b2a20; transition: top 1.5s ease-out; }
+.health-check .hc-person { position: absolute; bottom: 0; left: 14px; width: 26px; display: flex; flex-direction: column; align-items: center; opacity: 0; transition: opacity .3s; }
+.health-check .hc-person .hc-head { width: 16px; height: 16px; background: #f2c79a; border: 2px solid #3b2a20; border-top-width: 5px; border-top-color: #2a1d16; flex: none; }
+.health-check .hc-person .hc-body { width: 24px; flex: 3; background: #2f5fa0; border: 2px solid #3b2a20; }
+.health-check .hc-person .hc-legs { width: 18px; flex: 3; background: linear-gradient(90deg, #4a4a58 0 7px, transparent 7px 11px, #4a4a58 11px); }
+.health-check .hc-height.on .hc-person { opacity: 1; }
+.health-check .hc-platform { grid-row: 2; grid-column: 1; width: 110px; height: 10px; background: #80613e; border: 2px solid #3b2a20; }
+.health-check .hc-shoes { grid-row: 3; grid-column: 1; width: 30px; height: 8px; background: linear-gradient(90deg, #8a3b2e 0 12px, transparent 12px 18px, #8a3b2e 18px); visibility: hidden; }
+.health-check .hc-height.on .hc-shoes { visibility: visible; }
+.health-check .hc-height .hc-display { grid-row: 1; grid-column: 2; align-self: start; justify-self: start; }
+
+/* 視力表 */
+.health-check .hc-eyes { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: center; }
+.health-check .hc-chart { background: #fff; border: 3px solid #3b2a20; padding: 6px 10px; min-width: 200px; }
+.health-check .hc-row { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 2px 4px; }
+.health-check .hc-row small { width: 2.4em; font: 11px monospace; color: #6b5a45; }
+.health-check .hc-row.now { background: #fff3c4; }
+.health-check .hc-es { display: flex; gap: 0.6em; align-items: center; }
+.health-check .hc-es span { display: inline-block; font-family: Arial, Helvetica, sans-serif; font-weight: bold; line-height: 1; color: #111; }
+.health-check .hc-es span.target { outline: 3px solid #e0a800; outline-offset: 3px; }
+.health-check .hc-face { position: relative; width: 70px; height: 70px; background: #f2c79a; border: 3px solid #3b2a20; border-top: 14px solid #2a1d16; }
+.health-check .hc-face i { position: absolute; top: 18px; width: 10px; height: 10px; background: #2a1d16; }
+.health-check .hc-face .hc-eye-l { left: 12px; }
+.health-check .hc-face .hc-eye-r { right: 12px; }
+.health-check .hc-face .hc-paddle { display: none; width: 26px; height: 26px; top: 10px; background: #2f5fa0; border: 2px solid #3b2a20; border-radius: 50%; }
+.health-check .hc-face.cover-l .hc-paddle { display: block; left: 4px; }
+.health-check .hc-face.cover-r .hc-paddle { display: block; left: auto; right: 4px; }
+.health-check .hc-dirpad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-areas: ". up ." "left . right" ". down ."; gap: 4px; }
+.health-check .hc-dirpad .dir-上 { grid-area: up; }
+.health-check .hc-dirpad .dir-下 { grid-area: down; }
+.health-check .hc-dirpad .dir-左 { grid-area: left; }
+.health-check .hc-dirpad .dir-右 { grid-area: right; }
+.health-check .hc-dirpad button { margin: 0; padding: 4px; }
+
+/* 血壓計 */
+.health-check .hc-bp { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.health-check .hc-machine { display: flex; gap: 10px; align-items: flex-end; }
+.health-check .hc-gauge { position: relative; width: 22px; height: 120px; background: #e8e2d3; border: 3px solid #3b2a20; }
+.health-check .hc-gauge-fill { position: absolute; bottom: 0; left: 0; right: 0; height: 0%; background: #c8554a; }
+.health-check .hc-bp-result { margin-top: 4px; color: #fffbea; }
+.health-check .hc-arm { position: relative; width: 190px; height: 44px; }
+.health-check .hc-arm .hc-hand { position: absolute; left: 0; top: 10px; width: 150px; height: 24px; background: #f2c79a; border: 2px solid #3b2a20; transform: translateX(60px); transition: transform .6s; }
+.health-check .hc-bp .hc-cuff { position: absolute; left: 70px; top: 2px; width: 60px; height: 40px; background: #3f6c8a; border: 3px solid #1c3446; transition: transform .2s; }
+.health-check .hc-bp.arm-in .hc-hand { transform: translateX(0); }
+.health-check .hc-bp.pumping .hc-cuff { animation: hc-squeeze .5s ease-in-out infinite alternate; }
+@keyframes hc-squeeze { from { transform: scaleY(1); } to { transform: scaleY(.85); } }
+
+/* 抽血 */
+.health-check .hc-blood { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+.health-check .hc-blood .hc-arm .hc-hand { transform: none; background: #2f5fa0; }
+.health-check .hc-blood.sleeve .hc-hand { background: linear-gradient(90deg, #2f5fa0 0 30px, #f2c79a 30px); }
+.health-check .hc-blood.fist .hc-hand { border-right-width: 14px; }
+.health-check .hc-blood .hc-band, .health-check .hc-blood .hc-swab, .health-check .hc-blood .hc-cotton { position: absolute; display: none; }
+.health-check .hc-blood .hc-band { left: 40px; top: 6px; width: 10px; height: 32px; background: #6aa84f; border: 2px solid #2f5a22; }
+.health-check .hc-blood.band .hc-band { display: block; }
+.health-check .hc-blood .hc-swab { left: 90px; top: 0; width: 14px; height: 10px; background: #fff; border: 2px solid #9a9a9a; }
+.health-check .hc-blood.swab .hc-swab { display: block; }
+.health-check .hc-blood.drawing .hc-swab { width: 30px; height: 4px; top: 18px; left: 92px; background: #9aa; border: none; }
+.health-check .hc-blood .hc-cotton { left: 92px; top: 12px; width: 18px; height: 14px; background: #fff; border: 2px solid #ccc; border-radius: 50%; }
+.health-check .hc-blood.cotton .hc-cotton { display: block; }
+.health-check .hc-blood.cotton .hc-swab { display: none; }
+.health-check .hc-tube { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; }
+.health-check .hc-tube-glass { position: relative; width: 22px; height: 90px; background: #eef6f8; border: 3px solid #3b2a20; border-top: 10px solid #8a3bbd; border-radius: 0 0 10px 10px; overflow: hidden; }
+.health-check .hc-tube-fill { position: absolute; bottom: 0; left: 0; right: 0; height: 0%; background: #a8322a; }
+.health-check .hc-hold { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.health-check .hc-hold-bar { width: 180px; height: 14px; border: 3px solid #3b2a20; background: #fff; }
+.health-check .hc-hold-bar i { display: block; height: 100%; width: 0%; background: #26714b; }
+
+@media (prefers-reduced-motion: reduce) {
+  .health-check .hc-headbar, .health-check .hc-arm .hc-hand { transition: none; }
+  .health-check .hc-bp.pumping .hc-cuff { animation: none; }
+}
+@media (max-width: 480px) {
+  .health-check .hc-arm { width: 160px; }
+  .health-check .hc-dirpad { grid-template-columns: repeat(3, 56px); }
+}
