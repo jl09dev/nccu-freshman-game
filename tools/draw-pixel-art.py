@@ -29,6 +29,9 @@ PALETTE = {
     'e': (226, 204, 160),   # 米色（新生包）
     'E': (186, 156, 110),   # 深米色
     'n': (200, 80, 64),     # 紅磚色
+    'p': (222, 58, 138),    # 粉紅（克潮靈的蓋子、標籤）
+    'P': (246, 168, 204),   # 淺粉紅
+    'q': (150, 28, 92),     # 深粉紅
 }
 
 # ---------- 台灣藍鵲（面向左）：0 停著、1 飛（翅膀往上）、2 飛（翅膀往下）、3～4 叼著學生證飛（翅膀往下／往上） ----------
@@ -145,23 +148,23 @@ ITEMS = [
         '................',
         '................',
     ],
-    [  # 1 克潮靈：上面是白色吸濕顆粒，下面積了水，中間貼藍色標籤
+    [  # 1 克潮靈：白色塑膠桶、粉紅蓋子和標籤，下半部有粉紅花瓣圖案（照使用者給的參考圖重畫，不放商標文字）
         '................',
+        '..oooooooooooo..',
+        '.oPPPPPPPPPPPPo.',
+        '.oppppppppppppo.',
+        '.oooooooooooooo.',
+        '..owwwwwwwwwwo..',
+        '..oppppppppppo..',
+        '..opwwpwwpwwpo..',
+        '..opwwpwwpwwpo..',
+        '..oppppppppppo..',
+        '..oqqqqqqqqqqo..',
+        '..owPwwwPwwwPo..',
+        '..oPpPwPpPwPpo..',
+        '..owPwwwPwwwPo..',
+        '..ogwwwwwwwwgo..',
         '...oooooooooo...',
-        '..oggggggggggo..',
-        '..oGGGGGGGGGGo..',
-        '..owgwwgwwgwwo..',
-        '..owwgwwgwwgwo..',
-        '..obbbbbbbbbbo..',
-        '..obwwbbbbwwbo..',
-        '..obbbbwwbbbbo..',
-        '..obbbbbbbbbbo..',
-        '..occcccccccco..',
-        '..ocCccccCccco..',
-        '..oCCCCCCCCCCo..',
-        '..oCCCCCCCCCCo..',
-        '...oooooooooo...',
-        '................',
     ],
     [  # 2 新生包（帆布袋）
         '................',
