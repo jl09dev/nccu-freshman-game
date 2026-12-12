@@ -98,23 +98,38 @@ export function run(root, done) {
   }
 
   // ---------- 提示（第一次玩的引導） ----------
+  // 回傳 [提示文字, 要發亮的元素（CSS 選擇器）]
   function nextHint() {
-    if (s.phase === 'result') return '分發完成！看看「選課清單」和「落退選清單」，再按「看結算」。';
-    if (!s.tracked.length) return '先按上面的「課表查詢」，找想上的課，按「加入追蹤」。';
-    if (s.top === 'search') return '加好了就按「選課登記」，到「追蹤清單」頁籤。';
-    if (s.draftAdd.size) return '勾好了嗎？一定要按「儲存並執行目前設定」才會進登記清單！';
-    if (!s.saved.size) return '在「追蹤清單」勾「加入我的登記清單」。追蹤清單只是購物車，不等於選課。';
-    if (isDirty()) return '你有改了還沒儲存的地方，按「儲存並執行目前設定」。';
-    if ([...s.saved.values()].some((r) => r === '')) return '到「遞補&登記清單」幫每門課排「選課排序」，熱門的課排前面。';
-    return '都存好了？確認目標達得到，就按最下面的「結束登記，等待分發」。';
+    const onTab = (id) => s.top === 'reg' && s.tab === id;
+    const goTab = (id, label) => (s.top !== 'reg' ? '[data-top="reg"]' : (onTab(id) ? null : `[data-tab="${id}"]`)) || label;
+    if (s.phase === 'result') return ['分發完成！看看「選課清單」和「落退選清單」，再按「看結算」。', '.cs-end button'];
+    if (!s.tracked.length) {
+      return s.top === 'search'
+        ? ['在下面的課程表找想上的課，按「加入追蹤」。', '.cs-add']
+        : ['先按上面的「課表查詢」找課。', '[data-top="search"]'];
+    }
+    if (s.top === 'search') return ['加好了就按上面的「選課登記」，再到「追蹤清單」。', '[data-top="reg"]'];
+    if (s.draftAdd.size) return ['勾好了嗎？一定要按「儲存並執行目前設定」才會進登記清單！', '.cs-save-btn'];
+    if (!s.saved.size) {
+      return ['到「追蹤清單」，勾「加入我的登記清單」。追蹤清單只是購物車，不等於選課。', goTab('track', '[data-role="add"]')];
+    }
+    if (isDirty()) return ['你有改了還沒儲存的地方，按「儲存並執行目前設定」。', '.cs-save-btn'];
+    if ([...s.saved.values()].some((r) => r === '')) {
+      return ['到「遞補&登記清單」幫每門課排「選課排序」，熱門的課排前面。', goTab('reg', '[data-role="rank"]')];
+    }
+    return ['都存好了？確認目標達得到，就按最下面的「結束登記，等待分發」。', '.cs-end button'];
   }
-  // 勾選、改排序時不重畫整頁，只更新提示和「有修改還沒儲存」
+
+  // 更新提示文字，讓下一步要按的地方發亮；勾選、改排序時不重畫整頁
   function updateHint() {
+    const [text, target] = nextHint();
     const box = root.querySelector('.cs-hint');
     if (box) {
       box.hidden = !s.hints;
-      box.querySelector('span').textContent = nextHint();
+      box.querySelector('.cs-hint-text').textContent = text;
     }
+    root.querySelectorAll('.cs-glow').forEach((n) => n.classList.remove('cs-glow'));
+    if (s.hints && target) root.querySelectorAll(`.cs ${target}`).forEach((n) => n.classList.add('cs-glow'));
     root.querySelectorAll('.cs-dirty').forEach((d) => { d.hidden = !(s.hints && isDirty()); });
   }
 
@@ -136,12 +151,14 @@ export function run(root, done) {
         el('div', {}, el('b', {}, '系級：'), '示範學系 一年級　', el('b', {}, '選課點數：'), '依選課排序分配，大一沒有身分加成'),
       ),
       el('div', { class: 'cs-goal' }, '🎯 目標：', GOAL_TEXT),
-      el('div', { class: 'cs-hint', hidden: !s.hints }, '💡 ', el('span', {}, nextHint())),
+      el('div', { class: 'cs-hint', hidden: !s.hints, role: 'status' },
+        el('span', { class: 'cs-hint-label' }, '👉 下一步'), el('span', { class: 'cs-hint-text' })),
       topButtons(),
     );
     if (s.top === 'search') wrap.append(searchPage());
     else wrap.append(regPage());
     root.append(wrap);
+    updateHint();
     if (scroller) scroller.scrollTop = keep;
   }
 
@@ -151,6 +168,7 @@ export function run(root, done) {
     ];
     return el('div', { class: 'cs-top' }, items.map(([id, label]) => el('button', {
       type: 'button',
+      'data-top': id,
       class: `cs-top-btn${s.top === id ? ' on' : ''}`,
       onclick: () => {
         if (id === 'reg' || id === 'search') { s.top = id; render(); return; }
@@ -177,7 +195,7 @@ export function run(root, done) {
         list.map((c) => [
           s.tracked.includes(c.code)
             ? el('span', { class: 'cs-ok' }, '已追蹤')
-            : el('button', { type: 'button', class: 'cs-mini', onclick: () => track(c.code) }, '加入追蹤'),
+            : el('button', { type: 'button', class: 'cs-mini cs-add', onclick: () => track(c.code) }, '加入追蹤'),
           c.code, courseName(c), `${c.credits.toFixed(1)} ${c.kind}`, c.teacher, timeText(c),
           `${c.limit} / ${c.count}${c.count > c.limit * 1.5 ? ' 🔥' : ''}`,
         ]), list.length ? null : '查不到課程，換個關鍵字試試。'),
@@ -206,7 +224,7 @@ export function run(root, done) {
     }[s.tab]();
     const page = el('section', { class: 'cs-page' },
       el('div', { class: 'cs-tabs', role: 'tablist' }, tabs.map(([id, label]) => el('button', {
-        type: 'button', role: 'tab', 'aria-selected': String(s.tab === id), class: `cs-tab${s.tab === id ? ' on' : ''}`,
+        type: 'button', role: 'tab', 'data-tab': id, 'aria-selected': String(s.tab === id), class: `cs-tab${s.tab === id ? ' on' : ''}`,
         onclick: () => { s.tab = id; render(); },
       }, label))),
       body,
@@ -227,10 +245,10 @@ export function run(root, done) {
     );
   }
 
-  function checkbox(checked, onchange, label, disabled = false) {
+  function checkbox(checked, onchange, label, disabled = false, role = null) {
     const box = el('input', { type: 'checkbox', checked, disabled, 'aria-label': label });
     box.addEventListener('change', () => { onchange(box.checked); updateHint(); });
-    return el('label', { class: 'cs-check' }, box);
+    return el('label', { class: 'cs-check', 'data-role': role }, box);
   }
 
   function trackTab() {
@@ -243,7 +261,7 @@ export function run(root, done) {
         c.closed ? el('span', { class: 'cs-bad' }, '不開放加選') : (c.count >= c.limit ? '已額滿' : '正常'),
         inReg
           ? el('span', { class: 'cs-ok' }, '已在登記清單')
-          : checkbox(s.draftAdd.has(code), (v) => (v ? s.draftAdd.add(code) : s.draftAdd.delete(code)), `${fullName(c)} 加入我的登記清單`, s.phase !== 'register'),
+          : checkbox(s.draftAdd.has(code), (v) => (v ? s.draftAdd.add(code) : s.draftAdd.delete(code)), `${fullName(c)} 加入我的登記清單`, s.phase !== 'register', 'add'),
         checkbox(s.draftTrackDel.has(code), (v) => (v ? s.draftTrackDel.add(code) : s.draftTrackDel.delete(code)), `${fullName(c)} 刪除`, s.phase !== 'register'),
       ];
     });
@@ -263,7 +281,7 @@ export function run(root, done) {
     const codes = [...s.saved.keys()];
     const rows = codes.map((code, i) => {
       const c = byCode.get(code);
-      const sel = el('select', { 'aria-label': `${fullName(c)} 選課排序`, disabled: s.phase !== 'register' },
+      const sel = el('select', { 'aria-label': `${fullName(c)} 選課排序`, 'data-role': 'rank', disabled: s.phase !== 'register' },
         el('option', { value: '' }, '空白'),
         Array.from({ length: 99 }, (_, n) => el('option', { value: String(n + 1), selected: String(rankOf(code)) === String(n + 1) }, pad2(n + 1))));
       sel.addEventListener('change', () => {
