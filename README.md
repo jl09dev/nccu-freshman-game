@@ -40,4 +40,5 @@ python3 -m http.server 8000
 
 ## 素材來源
 - 地圖、房子、角色、動物圖：[Ninja Adventure Asset Pack](https://pixel-boy.itch.io/ninja-adventure-asset-pack)，作者 Pixel-boy & AAA，**CC0 1.0** 授權（可自由使用、修改，不用標註，這裡還是註明感謝）。授權全文在 `assets/LICENSE-NinjaAdventure.txt`。
+- 紅磚道、柏油路（`assets/tiles/CampusExtra.png`）：本專案自己畫的，CC0。
 - 只放了遊戲有用到的圖片（`assets/` 底下），每張圖用哪幾格寫在 `src/data/assets.js`。
