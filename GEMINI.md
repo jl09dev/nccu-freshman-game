@@ -47,9 +47,11 @@ python3 -m http.server 8000
 | `src/data/assets.js` | 像素素材清單（Ninja Adventure，CC0） |
 | `src/scenes/BootScene.js` | 照素材清單切出 texture，載入失敗時退回程式畫的版本 |
 | `src/scenes/WorldScene.js` | 走路、碰撞、互動、執行任務 |
-| `src/scenes/MinigameScene.js` | **小遊戲入口**，目前全部是佔位版 |
+| `src/scenes/MinigameScene.js` | **小遊戲入口**，動態載入 `src/minigames/<id>.js` |
 | `src/ui/ui.js` | DOM 介面：對話框、HUD、任務清單、toast、手機按鈕 |
 | `src/ui/minimap.js` | 右上角小地圖：你在哪、建築簡稱、任務目標金色框，點一下放大 |
+| `src/ui/sound.js` | 音效（Web Audio 現場合成，沒有音檔），開關在任務清單裡 |
+| `tools/playthrough-check.mjs` | 整合測試：不用瀏覽器，照規則從頭走到通關（`node tools/playthrough-check.mjs`） |
 
 ### 任務怎麼跑（一定要懂）
 1. 玩家面向 NPC 或建築的門，按 A → `WorldScene.interact()`
@@ -97,6 +99,9 @@ export function run(root, done, ctx) {
 - 地圖（山下、山上）、走路、電梯／好漢坡切換、對話、主線 5 章、支線 3 個、存檔、徽章、通關碼、手機按鈕
 - 任務 G：換成 Ninja Adventure 像素素材、小地圖、三種房子和門口名牌
 - 小遊戲共用入口（#1）：動態載入、`_common.js`、測試頁
+- 任務 B～F：選課、宿舍抽籤、體檢、躲藍鵲、四個模擬畫面（#3～#7）
+- 地圖照政大官方山下校區地圖重排、紅磚道（#8）
+- 任務 H 收尾（#9，Claude 的部分）：整合測試、手機橫式版面、音效、README
 
 ### 任務 A：部署到 GitHub Pages（#2，你來做）
 - 確認 repo 是 public，在 Settings → Pages 選 `main` branch、`/ (root)`
@@ -165,4 +170,5 @@ export function run(root, done, ctx) {
 - [ ] 重新整理頁面，進度還在
 - [ ] 手機寬度（DevTools 選 iPhone）可以操作
 - [ ] Console 沒有紅色錯誤
+- [ ] `node tools/playthrough-check.mjs` 全部通過（有改地圖或任務時一定要跑）
 - [ ] 已 `git commit`

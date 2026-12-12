@@ -15,9 +15,11 @@
 - `src/data/assets.js`：像素素材清單（Ninja Adventure，CC0），哪個 texture key 用素材圖的哪一格
 - `src/scenes/BootScene.js`：照 `assets.js` 把素材切成 texture；圖載入失敗時退回程式畫的暫時版本
 - `src/scenes/WorldScene.js`：一格一格走、互動、任務執行
-- `src/scenes/MinigameScene.js`：小遊戲入口，目前全部是佔位版
+- `src/scenes/MinigameScene.js`：小遊戲入口，動態載入 `src/minigames/<id>.js`
 - `src/ui/ui.js`：DOM 介面、手機按鈕
 - `src/ui/minimap.js`：右上角小地圖（你在哪、建築簡稱、任務目標金色框）
+- `src/ui/sound.js`：音效，Web Audio 現場合成（開關存在 `nccu-freshman-sound`，跟存檔分開）
+- `tools/playthrough-check.mjs`：整合測試，`node tools/playthrough-check.mjs`，改地圖或任務後要跑
 
 ## 已確定的設計
 - 玩家：大一新生；開頭選學院（只影響第5章去哪個學院圖書館）
