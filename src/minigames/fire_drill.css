@@ -1,0 +1,63 @@
+.fd-scene h2, .fd-scene h3 {
+  margin: 0.5em 0;
+}
+
+.fd-route {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+  margin: 12px 0;
+  list-style: none;
+  border: 2px solid #534839;
+  background: #fffbea;
+}
+
+.fd-route li {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 8px 2px;
+  color: #534839;
+}
+
+.fd-route [aria-current="step"] {
+  background: #245644;
+  color: white;
+  font-weight: bold;
+  box-shadow: inset 0 -4px #ebc366;
+}
+
+/* 三扇宿舍門、階梯和集合旗依序標出疏散路線。 */
+.fd-icon {
+  display: block;
+  width: 48px;
+  height: 28px;
+}
+
+.fd-route li:first-child .fd-icon {
+  border-bottom: 3px solid;
+  background: repeating-linear-gradient(90deg, currentColor 0 10px, transparent 10px 16px) left bottom / 100% 22px no-repeat;
+}
+
+.fd-route li:nth-child(2) .fd-icon {
+  background: currentColor;
+  clip-path: polygon(0 0,25% 0,25% 25%,50% 25%,50% 50%,75% 50%,75% 75%,100% 75%,100% 100%,0 100%);
+}
+
+.fd-route li:last-child .fd-icon {
+  width: 22px;
+  border-left: 3px solid;
+  background: currentColor;
+  clip-path: polygon(0 0,100% 0,75% 25%,100% 50%,14% 50%,14% 100%,0 100%);
+}
+
+.fd-options {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 4px;
+}
+
+.fd-options button {
+  min-height: 44px;
+  white-space: normal;
+}
