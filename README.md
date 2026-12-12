@@ -28,9 +28,13 @@ python3 -m http.server 8000
 
 ## 進度
 - [x] 地圖（山下、山上）、走路、對話、任務、存檔、手機按鈕
-- [ ] 換成像素素材包
+- [x] 換成像素素材包（Ninja Adventure）
 - [ ] 小遊戲：選課志願序
 - [ ] 小遊戲：宿舍抽籤
 - [ ] 小遊戲：新生體檢
 - [ ] 小遊戲：躲藍鵲（支線）
 - [ ] 部署到 GitHub Pages
+
+## 素材來源
+- 地圖、房子、角色、動物圖：[Ninja Adventure Asset Pack](https://pixel-boy.itch.io/ninja-adventure-asset-pack)，作者 Pixel-boy & AAA，**CC0 1.0** 授權（可自由使用、修改，不用標註，這裡還是註明感謝）。授權全文在 `assets/LICENSE-NinjaAdventure.txt`。
+- 只放了遊戲有用到的圖片（`assets/` 底下），每張圖用哪幾格寫在 `src/data/assets.js`。

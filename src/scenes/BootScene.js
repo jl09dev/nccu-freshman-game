@@ -1,7 +1,10 @@
-// 暫時用程式畫出所有圖塊和角色（先不用素材檔）。
-// 之後換成免費素材包時，改成 this.load.image / spritesheet 就好，key 保持一樣。
+// 載入像素素材（Ninja Adventure，CC0），切成遊戲要用的 texture。
+// texture key 跟以前一樣（tile-0～tile-9、player-up/down/left/right、npc-down……），
+// 所以其他檔案不用改。
+// 某張素材載入失敗時，那些 key 會退回下面用程式畫的暫時版本，遊戲不會壞掉。
 
 import { TILE, T } from '../data/maps.js';
+import { SHEETS, TEXTURES } from '../data/assets.js';
 
 const TILE_COLORS = {
   [T.GRASS]: { base: 0x7cc576, dot: 0x6ab364 },
@@ -21,15 +24,61 @@ export class BootScene extends Phaser.Scene {
     super('Boot');
   }
 
+  preload() {
+    this.failed = new Set();
+    this.load.on('loaderror', (file) => {
+      this.failed.add(file.key);
+      console.warn(`素材載入失敗，改用程式畫的版本：${file.src}`);
+    });
+    Object.entries(SHEETS).forEach(([key, s]) => {
+      this.load.spritesheet(`sheet-${key}`, s.file, {
+        frameWidth: s.w || TILE,
+        frameHeight: s.h || TILE,
+      });
+    });
+  }
+
   create() {
-    Object.entries(TILE_COLORS).forEach(([t, c]) => this.makeTile(Number(t), c));
-    this.makeCharacter('player', 0x2f5d9e, 0xf2c9a0);
-    this.makeCharacter('npc', 0x9e2f6b, 0xf2c9a0);
-    this.makeDog();
-    this.makeMagpie();
-    this.makeSign();
+    // 1. 先用素材疊出每個 texture
+    const made = new Set();
+    Object.entries(TEXTURES).forEach(([key, layers]) => {
+      if (this.makeFromSheets(key, layers)) made.add(key);
+    });
+
+    // 2. 沒做出來的，用程式畫暫時版本補上
+    const need = (key) => !made.has(key);
+    Object.entries(TILE_COLORS).forEach(([t, c]) => {
+      if (need(`tile-${t}`)) this.makeTile(Number(t), c);
+    });
+    this.makeCharacter('player', 0x2f5d9e, 0xf2c9a0, need);
+    this.makeCharacter('npc', 0x9e2f6b, 0xf2c9a0, need);
+    if (need('dog-down')) this.makeDog();
+    if (need('magpie-down')) this.makeMagpie();
+    if (need('sign-down')) this.makeSign();
+
     this.scene.start('World');
   }
+
+  // layers：[[素材名稱, 第幾格, (可選) { x, y }], ...]，由下往上疊
+  makeFromSheets(key, layers) {
+    if (layers.some(([sheet]) => !SHEETS[sheet] || this.failed.has(`sheet-${sheet}`))) return false;
+    const tex = this.textures.createCanvas(key, TILE, TILE);
+    const ctx = tex.getContext();
+    ctx.imageSmoothingEnabled = false;
+    layers.forEach(([sheet, frame, opt = {}]) => {
+      const f = this.textures.getFrame(`sheet-${sheet}`, frame);
+      if (!f) return;
+      ctx.drawImage(
+        f.source.image,
+        f.cutX, f.cutY, f.cutWidth, f.cutHeight,
+        opt.x || 0, opt.y || 0, f.cutWidth, f.cutHeight,
+      );
+    });
+    tex.refresh();
+    return true;
+  }
+
+  // ---------- 以下是素材載入失敗時的暫時版本 ----------
 
   makeTile(type, { base, dot }) {
     const g = this.add.graphics();
@@ -60,9 +109,9 @@ export class BootScene extends Phaser.Scene {
   }
 
   // 四個方向各一格：down, left, right, up
-  makeCharacter(key, shirt, skin) {
-    const dirs = ['down', 'left', 'right', 'up'];
-    dirs.forEach((dir) => {
+  makeCharacter(key, shirt, skin, need) {
+    ['down', 'left', 'right', 'up'].forEach((dir) => {
+      if (!need(`${key}-${dir}`)) return;
       const g = this.add.graphics();
       g.fillStyle(0x3b2a20).fillRect(4, 1, 8, 4); // 頭髮
       g.fillStyle(skin).fillRect(4, 4, 8, 5); // 臉

@@ -1,6 +1,6 @@
 // 主要的走地圖場景：一格一格走（寶可夢那種），面向東西按 A 互動。
 
-import { TILE, SOLID, buildMap, mapStart, ELEVATORS, buildingName } from '../data/maps.js';
+import { TILE, T, SOLID, buildMap, mapStart, ELEVATORS, buildingName } from '../data/maps.js';
 import { SIDE_QUESTS, SMALL_TALK } from '../data/quests.js';
 import { state } from '../state.js';
 import { say, dialogOpen, advanceDialog, updateHud, toast, input } from '../ui/ui.js';
@@ -28,6 +28,27 @@ export class WorldScene extends Phaser.Scene {
   }
 
   // ---------- 地圖 ----------
+  // 屋頂和牆看左右上方的格子，挑邊角圖（素材沒有邊角圖就用一般的 tile-7、tile-2）
+  tileKey(t, tx, ty) {
+    const g = this.map.grid;
+    const at = (x, y) => (g[y] ? g[y][x] : undefined);
+    let key = null;
+    if (t === T.ROOF) {
+      const row = at(tx, ty - 1) === T.ROOF ? 'mid' : 'top';
+      const left = at(tx - 1, ty) !== T.ROOF;
+      const right = at(tx + 1, ty) !== T.ROOF;
+      const col = left && !right ? 'l' : right && !left ? 'r' : 'm';
+      key = `tile-7-${row}-${col}`;
+    } else if (t === T.WALL) {
+      const isWall = (v) => v === T.WALL || v === T.DOOR;
+      const left = !isWall(at(tx - 1, ty));
+      const right = !isWall(at(tx + 1, ty));
+      if (left && !right) key = 'tile-2-l';
+      else if (right && !left) key = 'tile-2-r';
+    }
+    return key && this.textures.exists(key) ? key : `tile-${t}`;
+  }
+
   loadMap(key, x, y, dir) {
     if (this.layer) this.layer.destroy(true);
     this.map = buildMap(key);
@@ -35,7 +56,7 @@ export class WorldScene extends Phaser.Scene {
 
     this.map.grid.forEach((row, ty) =>
       row.forEach((t, tx) => {
-        this.layer.add(this.add.image(tx * TILE, ty * TILE, `tile-${t}`).setOrigin(0));
+        this.layer.add(this.add.image(tx * TILE, ty * TILE, this.tileKey(t, tx, ty)).setOrigin(0));
       }),
     );
 
@@ -147,12 +168,17 @@ export class WorldScene extends Phaser.Scene {
     this.moving = true;
     this.tx = nx;
     this.ty = ny;
+    // 走路動畫：素材有走路格（player-down-1 這種）才換，左右腳輪流
+    this.stepCount = (this.stepCount || 0) + 1;
+    const walkKey = `player-${dir}-${this.stepCount % 2 ? 1 : 3}`;
+    if (this.textures.exists(walkKey)) this.player.setTexture(walkKey);
     this.tweens.add({
       targets: this.player,
       x: nx * TILE,
       y: ny * TILE,
       duration: STEP_MS,
       onComplete: () => {
+        this.player.setTexture(`player-${dir}`);
         this.moving = false;
         this.savePos();
         this.checkWarp();

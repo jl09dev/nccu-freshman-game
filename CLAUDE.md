@@ -12,7 +12,8 @@
 ## 檔案
 - `src/data/maps.js`：地圖（用程式蓋：道路、建築、NPC、傳送點）
 - `src/data/quests.js`：主線／支線任務、對話、學院設定 ← 改劇情主要改這裡
-- `src/scenes/BootScene.js`：暫時用程式畫的圖塊和角色（之後換免費素材包，texture key 不變）
+- `src/data/assets.js`：像素素材清單（Ninja Adventure，CC0），哪個 texture key 用素材圖的哪一格
+- `src/scenes/BootScene.js`：照 `assets.js` 把素材切成 texture；圖載入失敗時退回程式畫的暫時版本
 - `src/scenes/WorldScene.js`：一格一格走、互動、任務執行
 - `src/scenes/MinigameScene.js`：小遊戲入口，目前全部是佔位版
 - `src/ui/ui.js`：DOM 介面、手機按鈕

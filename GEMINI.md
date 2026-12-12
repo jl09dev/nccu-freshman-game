@@ -44,7 +44,8 @@ python3 -m http.server 8000
 | `src/state.js` | 存檔、任務進度、徽章、通關碼 |
 | `src/data/maps.js` | 地圖：用程式蓋道路、河、建築、NPC、傳送點 |
 | `src/data/quests.js` | 主線／支線任務、對話、學院設定 ← **改劇情改這裡** |
-| `src/scenes/BootScene.js` | 用程式畫的暫時圖塊和角色 |
+| `src/data/assets.js` | 像素素材清單（Ninja Adventure，CC0） |
+| `src/scenes/BootScene.js` | 照素材清單切出 texture，載入失敗時退回程式畫的版本 |
 | `src/scenes/WorldScene.js` | 走路、碰撞、互動、執行任務 |
 | `src/scenes/MinigameScene.js` | **小遊戲入口**，目前全部是佔位版 |
 | `src/ui/ui.js` | DOM 介面：對話框、HUD、任務清單、toast、手機按鈕 |
