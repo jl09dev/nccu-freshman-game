@@ -3,6 +3,7 @@
 
 import { COLLEGES, CHAPTERS } from '../data/quests.js';
 import { state } from '../state.js';
+import { play, soundOn, setSound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -66,6 +67,7 @@ function nextLine() {
     return;
   }
   const full = dialogQueue.shift();
+  play('talk');
   let i = 0;
   el.textContent = '';
   typing = {
@@ -165,6 +167,14 @@ export function setupTouch() {
   });
   $('btn-log').onclick = () => toggleLog();
   $('log-close').onclick = () => toggleLog(false);
+  // 音效開關（在任務清單裡）
+  const soundBtn = $('sound-btn');
+  const showSound = () => (soundBtn.textContent = soundOn() ? '🔊 音效：開' : '🔇 音效：關');
+  soundBtn.onclick = () => {
+    setSound(!soundOn());
+    showSound();
+  };
+  showSound();
   // 按兩次才清除（有些環境不能用 confirm 視窗）
   const reset = $('btn-reset');
   reset.onclick = () => {

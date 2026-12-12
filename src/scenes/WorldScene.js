@@ -5,6 +5,7 @@ import * as minimap from '../ui/minimap.js';
 import { SIDE_QUESTS, SMALL_TALK } from '../data/quests.js';
 import { state } from '../state.js';
 import { say, dialogOpen, advanceDialog, updateHud, toast, input } from '../ui/ui.js';
+import { play } from '../ui/sound.js';
 
 const STEP_MS = 150;
 const VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -220,6 +221,7 @@ export class WorldScene extends Phaser.Scene {
   checkWarp() {
     const w = this.map.warps.find((ww) => ww.x === this.tx && ww.y === this.ty);
     if (!w) return;
+    play('warp');
     this.cameras.main.fadeOut(200);
     this.cameras.main.once('camerafadeoutcomplete', () => {
       this.loadMap(w.to.map, w.to.x, w.to.y, this.dir);
@@ -269,6 +271,7 @@ export class WorldScene extends Phaser.Scene {
     if (ELEVATORS[target]) {
       const e = ELEVATORS[target];
       say(['（搭國際大樓的電梯……叮！）'], () => {
+        play('warp');
         this.cameras.main.fadeOut(200);
         this.cameras.main.once('camerafadeoutcomplete', () => {
           this.loadMap(e.map, e.x, e.y, e.dir);
@@ -282,6 +285,7 @@ export class WorldScene extends Phaser.Scene {
     const main = state.currentMain();
     if (main && main.target === target) {
       if (main.requireFlag && !state.data.flags[main.requireFlag]) {
+        play('locked');
         say(main.lockedLines || ['（還不能做這件事。）']);
         return;
       }
@@ -325,8 +329,16 @@ export class WorldScene extends Phaser.Scene {
     updateHud();
     this.refreshMarker();
     minimap.draw();
+    play(quest.give ? 'item' : 'quest');
     if (quest.give) toast(`獲得道具：${quest.give}`);
-    if (badge) setTimeout(() => toast(`🏅 獲得徽章：${badge}`), quest.give ? 1400 : 0);
+    if (badge)
+      setTimeout(
+        () => {
+          play('badge');
+          toast(`🏅 獲得徽章：${badge}`);
+        },
+        quest.give ? 1400 : 500,
+      );
     if (quest.finale) {
       say([
         '🎉 恭喜通關！',
