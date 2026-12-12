@@ -5,6 +5,7 @@ import * as minimap from '../ui/minimap.js';
 import { SIDE_QUESTS, SMALL_TALK } from '../data/quests.js';
 import { state } from '../state.js';
 import { say, dialogOpen, advanceDialog, updateHud, toast, input } from '../ui/ui.js';
+import { foodmapOpen } from '../ui/foodmap.js';
 import { play } from '../ui/sound.js';
 
 const STEP_MS = 150;
@@ -168,7 +169,7 @@ export class WorldScene extends Phaser.Scene {
       if (pressA) advanceDialog();
       return;
     }
-    if (this.busy || this.moving) return;
+    if (this.busy || this.moving || foodmapOpen()) return; // 開著美食地圖時角色不動
 
     if (pressA) {
       this.interact();

@@ -18,6 +18,8 @@
 - `src/scenes/MinigameScene.js`：小遊戲入口，動態載入 `src/minigames/<id>.js`
 - `src/ui/ui.js`：DOM 介面、手機按鈕
 - `src/ui/minimap.js`：右上角小地圖（你在哪、建築簡稱、任務目標金色框）
+- `src/ui/foodmap.js`／`foodmap.css`：政大美食地圖（任務清單裡的按鈕或按 F 打開）
+- `src/data/food.js`：美食地圖的店家和區域 ← 加店家改這裡
 - `src/ui/sound.js`：音效，Web Audio 現場合成（開關存在 `nccu-freshman-sound`，跟存檔分開）
 - `tools/playthrough-check.mjs`：整合測試，`node tools/playthrough-check.mjs`，改地圖或任務後要跑
 
