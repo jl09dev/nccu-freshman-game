@@ -1,5 +1,10 @@
-// 小遊戲入口。現在每個都是「佔位版」，之後一個一個換成真正的小遊戲。
-// 做好一個小遊戲時：在 MINIGAMES 裡把 placeholder 改成 run 函式，結束時呼叫 done(result)。
+// 小遊戲入口。
+//
+// 每個小遊戲是一個獨立檔案 src/minigames/<id>.js，匯出 run(root, done)：
+//   root：一個空的 <div>，小遊戲的 HTML 全部畫在裡面
+//   done(result)：玩完、玩家按「回到校園」時呼叫一次
+// 這裡會用動態 import 去找對應的檔案；找不到（還沒做）就顯示下面的佔位畫面。
+// 新增小遊戲「不用改這個檔案」，只要新增 src/minigames/<id>.js。
 
 const MINIGAMES = {
   student_id: { title: '查詢學號', plan: '簡化示意版的學號查詢畫面：輸入資料 → 顯示學號 → 抄下來。' },
@@ -7,7 +12,7 @@ const MINIGAMES = {
   dorm_lottery: { title: '宿舍抽籤', plan: '排宿舍志願（自九、莊一、莊九、自十……），再抽籤看結果。' },
   course_select: {
     title: '一階選課',
-    plan: '照真實選課系統做：查課 → 追蹤清單 → 登記清單 → 排志願序 → 儲存並執行 → 跟 NPC 同學搶課。（等你的截圖）',
+    plan: '照真實選課系統做：查課 → 追蹤清單 → 登記清單 → 排志願序 → 儲存並執行 → 跟 NPC 同學搶課。',
   },
   register: { title: '註冊繳費', plan: '簡化示意版：確認繳費單 → 選繳費方式 → 完成註冊。' },
   health_check: { title: '新生體檢', plan: '在體檢站之間走動，照順序完成身高體重、視力、抽血。' },
@@ -20,21 +25,57 @@ export class MinigameScene extends Phaser.Scene {
     super('Minigame');
   }
 
-  create({ id }) {
-    const game = MINIGAMES[id] || { title: id, plan: '' };
+  create({ id, quest }) {
+    this.finished = false;
+    this.cleanup = null;
     const box = document.getElementById('minigame');
-    document.getElementById('mg-title').textContent = `🎮 ${game.title}`;
-    document.getElementById('mg-plan').textContent = game.plan;
+    const placeholder = document.getElementById('mg-placeholder');
+    const root = document.getElementById('mg-root');
+    root.innerHTML = '';
     box.hidden = false;
 
-    const btn = document.getElementById('mg-done');
-    btn.onclick = () => {
-      box.hidden = true;
-      this.done({ id, success: true });
-    };
+    import(`../minigames/${id}.js`)
+      .then((mod) => {
+        if (typeof mod.run !== 'function') throw new Error(`小遊戲 ${id} 沒有匯出 run()`);
+        placeholder.hidden = true;
+        root.hidden = false;
+        box.classList.add('running');
+        // run 可以回傳一個清理函式（例如移除鍵盤監聽、停掉計時器）
+        const cleanup = mod.run(root, (result) => this.done({ id, success: true, ...result }), { quest });
+        if (typeof cleanup === 'function') this.cleanup = cleanup;
+      })
+      .catch((err) => {
+        // 檔案不存在 = 還沒做，顯示佔位畫面；其他錯誤印出來方便除錯
+        if (!/Failed to fetch|Importing a module|error loading|Cannot find/i.test(String(err))) console.error(err);
+        this.showPlaceholder(id);
+      });
+  }
+
+  showPlaceholder(id) {
+    const game = MINIGAMES[id] || { title: id, plan: '' };
+    const placeholder = document.getElementById('mg-placeholder');
+    document.getElementById('mg-root').hidden = true;
+    document.getElementById('minigame').classList.remove('running');
+    placeholder.hidden = false;
+    document.getElementById('mg-title').textContent = `🎮 ${game.title}`;
+    document.getElementById('mg-plan').textContent = game.plan;
+    document.getElementById('mg-done').onclick = () => this.done({ id, success: true, skipped: true });
   }
 
   done(result) {
+    if (this.finished) return; // 只算第一次
+    this.finished = true;
+    if (this.cleanup) {
+      try {
+        this.cleanup();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    const box = document.getElementById('minigame');
+    box.hidden = true;
+    box.classList.remove('running');
+    document.getElementById('mg-root').innerHTML = '';
     this.scene.stop();
     this.scene.resume('World', result);
   }
