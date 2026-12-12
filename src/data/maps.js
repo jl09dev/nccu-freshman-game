@@ -22,11 +22,11 @@ export const T = {
 export const SOLID = new Set([T.WALL, T.DOOR, T.TREE, T.WATER, T.ROOF]);
 
 // ---------- 地圖定義 ----------
-// 方向：上面是北邊。山下校區北邊是景美溪，南邊（下面）是指南山，所以好漢坡在山下地圖的右下角，
-//       在山上地圖的上面。
-// 位置參考：政大官方〈校內平面圖〉的建築清單（山下／山上各有哪些樓）和公開資料；
-//          官方圖沒有座標，相對位置是簡化、推估的，不照比例。
-//          TODO：待確認 各建築實際的東西南北關係，請熟悉校園的人看過再微調。
+// 方向：上面是北邊。山下校區照政大官方〈山下校區地圖〉簡化重排（不照比例）：
+//   西邊是景美溪，北邊是指南路二段（正門在這條路上），四維道東西向穿過中間，
+//   南邊是指南溪（醉夢溪），過渡賢橋、濟賢橋往南就是上山的路。
+//   山上在山下的南邊，所以好漢坡在山下地圖的下面，在山上地圖的上面。
+// 原圖存在專案資料夾 reference/政大山下校區地圖.jpg（使用者提供）。
 //
 // building: { id, name, short, look, x, y, w, h }，門固定在最下面一排的正中間
 //           short：小地圖上的簡稱；look：房子樣子 red（紅磚）／orange（橘瓦）／beige（米色）
@@ -39,81 +39,82 @@ export const SOLID = new Set([T.WALL, T.DOOR, T.TREE, T.WATER, T.ROOF]);
 const MAP_DEFS = {
   down: {
     name: '山下校區',
-    w: 44,
-    h: 32,
+    w: 46,
+    h: 34,
     water: [
-      { x: 1, y: 1, w: 42, h: 2 }, // 景美溪
-      { x: 33, y: 3, w: 2, h: 23 }, // 醉夢溪（南北向，往北流進景美溪）
-      { x: 35, y: 24, w: 8, h: 2 }, // 醉夢溪（從東邊山裡流下來）
-      { x: 28, y: 4, w: 3, h: 3 }, // 達賢圖書館旁的水池
+      { x: 1, y: 1, w: 3, h: 32 }, // 景美溪（西邊，南北向）
+      { x: 4, y: 24, w: 41, h: 2 }, // 指南溪（醉夢溪），沿南邊往西流進景美溪
+      { x: 37, y: 2, w: 2, h: 3 }, // 達賢圖書館旁的水池
     ],
-    asphalt: [{ x: 1, y: 9, w: 42, h: 2 }], // 指南路二段
+    asphalt: [{ x: 4, y: 7, w: 41, h: 2 }], // 指南路二段
     roads: [
-      { x: 1, y: 3, w: 42, h: 1 }, // 河堤步道
-      { x: 1, y: 8, w: 42, h: 1 }, // 指南路北側人行道
-      { x: 1, y: 11, w: 42, h: 1 }, // 指南路南側人行道
-      { x: 10, y: 11, w: 2, h: 8 }, // 正門進來的四維道
-      { x: 9, y: 18, w: 6, h: 1 }, // 四維堂前廣場
-      { x: 1, y: 17, w: 42, h: 1 }, // 行政大樓、商院、莊敬前
-      { x: 1, y: 23, w: 32, h: 1 }, // 總圖、四維堂前
-      { x: 20, y: 17, w: 1, h: 13 }, // 南北向小路
-      { x: 38, y: 17, w: 1, h: 13 }, // 莊敬往好漢坡
-      { x: 1, y: 29, w: 39, h: 1 }, // 南邊山腳步道
+      { x: 4, y: 6, w: 41, h: 1 }, // 指南路北側人行道
+      { x: 4, y: 9, w: 41, h: 1 }, // 指南路南側人行道
+      { x: 22, y: 9, w: 2, h: 6 }, // 正門進來
+      { x: 4, y: 15, w: 41, h: 2 }, // 四維道（東西向，中間的大紅磚道）
+      { x: 4, y: 21, w: 37, h: 1 }, // 南邊步道（往渡賢橋、濟賢橋）
+      { x: 12, y: 22, w: 2, h: 2 }, // 往渡賢橋
+      { x: 27, y: 22, w: 2, h: 2 }, // 往濟賢橋
+      { x: 12, y: 26, w: 2, h: 4 }, // 過渡賢橋
+      { x: 5, y: 30, w: 9, h: 1 }, // 國際大樓電梯前
     ],
     bridges: [
-      { x: 6, y: 1, w: 2, h: 2 }, // 道南橋（跨景美溪）
-      { x: 33, y: 3, w: 2, h: 1 },
-      { x: 33, y: 8, w: 2, h: 1 },
-      { x: 33, y: 11, w: 2, h: 1 },
-      { x: 33, y: 17, w: 2, h: 1 }, // 濟賢橋（跨醉夢溪）TODO：待確認 橋名對應位置
-      { x: 38, y: 24, w: 1, h: 2 }, // 渡賢橋 TODO：待確認 橋名對應位置
+      { x: 1, y: 7, w: 3, h: 2 }, // 道南橋（指南路跨過景美溪）
+      { x: 12, y: 24, w: 2, h: 2 }, // 渡賢橋
+      { x: 27, y: 24, w: 2, h: 2 }, // 濟賢橋
     ],
-    stairs: [{ x: 40, y: 27, w: 2, h: 4 }], // 好漢坡（往山上）
+    stairs: [{ x: 27, y: 26, w: 2, h: 7 }], // 好漢坡（過濟賢橋往山上）TODO：待確認 好漢坡是從哪座橋過去
     trees: [
-      { x: 9, y: 13, w: 1, h: 4 }, // 四維道兩旁的行道樹
-      { x: 12, y: 13, w: 1, h: 4 },
-      { x: 35, y: 4, w: 8, h: 3 },
-      { x: 2, y: 25, w: 4, h: 3 },
-      { x: 9, y: 25, w: 3, h: 2 },
-      { x: 35, y: 26, w: 2, h: 2 },
-      { x: 22, y: 19, w: 3, h: 3 },
-      { x: 36, y: 19, w: 1, h: 4 },
-      { x: 40, y: 19, w: 2, h: 4 },
+      { x: 4, y: 1, w: 4, h: 4 },
+      { x: 21, y: 10, w: 1, h: 4 }, // 正門進來兩旁的樹
+      { x: 24, y: 11, w: 1, h: 3 },
+      { x: 4, y: 10, w: 1, h: 4 },
+      { x: 4, y: 22, w: 7, h: 2 },
+      { x: 15, y: 22, w: 4, h: 2 },
+      { x: 31, y: 22, w: 3, h: 2 },
+      { x: 37, y: 22, w: 8, h: 2 },
+      { x: 15, y: 26, w: 10, h: 3 },
+      { x: 31, y: 26, w: 14, h: 6 },
+      { x: 15, y: 30, w: 10, h: 3 },
     ],
     buildings: [
-      // 指南路北邊（靠景美溪）
-      { id: 'general', name: '綜合院館', short: '綜院', look: 'orange', x: 12, y: 4, w: 8, h: 4 },
-      { id: 'daxian', name: '達賢圖書館', short: '達賢', look: 'beige', x: 22, y: 4, w: 6, h: 4 },
-      // 正門進來
-      { id: 'health', name: '體檢站', short: '體檢', look: 'beige', x: 3, y: 13, w: 5, h: 4 },
-      { id: 'admin', name: '行政大樓', short: '行政', look: 'beige', x: 13, y: 13, w: 7, h: 4 },
-      { id: 'commerce', name: '商學院', short: '商院', look: 'red', x: 22, y: 13, w: 8, h: 4 },
-      { id: 'mainlib', name: '中正圖書館', short: '總圖', look: 'red', x: 1, y: 19, w: 7, h: 4 },
-      { id: 'siwei', name: '四維堂', short: '四維', look: 'orange', x: 10, y: 19, w: 5, h: 4 },
-      // 醉夢溪東邊
-      { id: 'zhuangjing', name: '莊敬宿舍', short: '莊敬', look: 'orange', x: 36, y: 13, w: 7, h: 4 },
-      // 山腳：國際大樓的電梯（其實國際大樓在山上，這裡是電梯的山下入口）TODO：待確認
-      { id: 'intl_down', name: '國際大樓', short: '電梯', look: 'red', x: 27, y: 25, w: 5, h: 4 },
+      // 指南路北邊
+      { id: 'health', name: '體檢站', short: '體檢', look: 'beige', x: 25, y: 2, w: 5, h: 4 }, // 健康中心旁，TODO：待確認 新生體檢實際地點
+      { id: 'zhuangjing_n', name: '莊敬四～八舍', short: '莊敬', look: 'orange', x: 31, y: 2, w: 5, h: 4 },
+      { id: 'daxian', name: '達賢圖書館', short: '達賢', look: 'beige', x: 39, y: 2, w: 6, h: 4 }, // 指南校區
+      // 指南路和四維道之間
+      { id: 'journalism', name: '新聞館', short: '新聞', look: 'red', x: 9, y: 10, w: 6, h: 4 },
+      { id: 'commerce', name: '商學院', short: '商院', look: 'red', x: 26, y: 10, w: 7, h: 4 },
+      { id: 'zhuangjing', name: '莊敬宿舍', short: '莊敬', look: 'orange', x: 36, y: 10, w: 8, h: 4 },
+      // 四維道南邊
+      { id: 'general', name: '綜合院館', short: '綜院', look: 'orange', x: 5, y: 17, w: 6, h: 4 },
+      { id: 'admin', name: '行政大樓', short: '行政', look: 'beige', x: 13, y: 17, w: 6, h: 4 },
+      { id: 'siwei', name: '四維堂', short: '四維', look: 'orange', x: 20, y: 17, w: 5, h: 4 },
+      { id: 'mainlib', name: '中正圖書館', short: '總圖', look: 'red', x: 26, y: 17, w: 8, h: 4 },
+      // 指南溪南邊、山腳：國際大樓電梯的山下入口（其實國際大樓在山上）TODO：待確認 電梯入口位置
+      { id: 'intl_down', name: '國際大樓', short: '電梯', look: 'red', x: 5, y: 26, w: 5, h: 4 },
     ],
     npcs: [
-      { id: 'senior', name: '直屬學姊', x: 12, y: 12, sprite: 'npc' },
-      { id: 'huahua', name: '花花', x: 16, y: 18, sprite: 'dog' },
-      { id: 'magpie', name: '台灣藍鵲', x: 31, y: 20, sprite: 'magpie' },
+      { id: 'senior', name: '直屬學姊', x: 24, y: 10, sprite: 'npc' },
+      { id: 'huahua', name: '花花', x: 19, y: 22, sprite: 'dog' },
+      { id: 'magpie', name: '台灣藍鵲', x: 35, y: 22, sprite: 'magpie' },
     ],
     warps: [
-      { x: 40, y: 30, to: { map: 'up', x: 3, y: 3 } },
-      { x: 41, y: 30, to: { map: 'up', x: 4, y: 3 } },
+      { x: 27, y: 32, to: { map: 'up', x: 3, y: 3 } },
+      { x: 28, y: 32, to: { map: 'up', x: 4, y: 3 } },
     ],
     labels: [
-      { text: '景美溪', x: 22, y: 1.5 },
-      { text: '道南橋', x: 7, y: 0.5 },
-      { text: '指南路二段', x: 28, y: 10 },
-      { text: '正門', x: 11, y: 11.5 },
-      { text: '醉夢溪', x: 34, y: 21 },
-      { text: '四維道', x: 11, y: 15 },
+      { text: '景美溪', x: 2, y: 14 },
+      { text: '道南橋', x: 2, y: 6.3 },
+      { text: '指南路二段', x: 34, y: 8 },
+      { text: '正門', x: 22.5, y: 9 },
+      { text: '四維道', x: 10, y: 15.5 },
+      { text: '指南溪（醉夢溪）', x: 36, y: 24.5 },
+      { text: '渡賢橋', x: 12.5, y: 23.2 },
+      { text: '濟賢橋', x: 27.5, y: 23.2 },
     ],
     flowers: 45,
-    start: { x: 10, y: 12, dir: 'down' },
+    start: { x: 22, y: 10, dir: 'down' },
   },
 
   up: {
@@ -153,8 +154,8 @@ const MAP_DEFS = {
       { id: 'bus_stop', name: '校車站牌', x: 22, y: 11, sprite: 'sign' },
     ],
     warps: [
-      { x: 3, y: 1, to: { map: 'down', x: 40, y: 28 } },
-      { x: 4, y: 1, to: { map: 'down', x: 41, y: 28 } },
+      { x: 3, y: 1, to: { map: 'down', x: 27, y: 30 } },
+      { x: 4, y: 1, to: { map: 'down', x: 28, y: 30 } },
     ],
     labels: [
       { text: '環山道', x: 12, y: 9 },
@@ -168,7 +169,7 @@ const MAP_DEFS = {
 // 國際大樓：山下和山上之間的電梯（從門互動）
 export const ELEVATORS = {
   intl_down: { map: 'up', x: 21, y: 16, dir: 'down' },
-  intl_up: { map: 'down', x: 29, y: 29, dir: 'down' },
+  intl_up: { map: 'down', x: 7, y: 30, dir: 'down' },
 };
 
 // 簡單的固定亂數，讓花和樹每次位置都一樣

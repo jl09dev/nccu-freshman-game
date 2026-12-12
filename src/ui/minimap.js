@@ -216,6 +216,6 @@ export function draw() {
   const main = mainT;
   let note = '';
   if (main && main.map === map.key) note = `目標：${main.name}（金色框）`;
-  else if (main) note = `目標在${mapName(main.map)}：${main.map === 'up' ? '走右下角好漢坡，或搭國際大樓電梯' : '走上面的好漢坡下山，或搭國際大樓電梯'}`;
+  else if (main) note = `目標在${mapName(main.map)}：${main.map === 'up' ? '過濟賢橋走好漢坡，或搭國際大樓電梯' : '走上面的好漢坡下山，或搭國際大樓電梯'}`;
   $('mm-note').textContent = `${map.name}｜${note}${big ? '　（點一下縮小）' : ''}`;
 }
