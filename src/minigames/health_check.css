@@ -1,0 +1,17 @@
+.health-check { min-width: 0; overflow-wrap: anywhere; }
+.health-check .health-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.health-check .health-map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; background: #dce9dc; border: 3px solid #607860; }
+.health-check .health-station { min-height: 88px; margin: 0; width: 100%; }
+.health-check .health-station[aria-current] { outline: 3px solid #26714b; outline-offset: -5px; }
+.health-check .health-sheet { background: #fff9e9; border: 2px solid #b9a784; padding: 10px; }
+.health-check .health-sheet h3 { margin: 0 0 8px; }
+.health-check .health-sheet ol { padding-left: 24px; }
+.health-check .health-sheet li { margin-bottom: 8px; }
+.health-check .health-interaction { margin-top: 12px; padding: 12px; border: 2px solid #607860; background: #f4f5e9; }
+.health-check button { min-height: 44px; min-width: 44px; max-width: 100%; white-space: normal; }
+.health-check button:focus-visible { outline: 3px solid #235fa4; outline-offset: 2px; }
+.health-check button:disabled { opacity: .6; cursor: wait; }
+.health-check .health-eye { display: grid; place-items: center; height: 100px; background: white; color: #111; }
+.health-check .health-eye span { display: inline-block; font: bold 64px/1 monospace; }
+.health-check .health-directions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+@media (max-width: 480px) { .health-check .health-layout { grid-template-columns: minmax(0, 1fr); } }
