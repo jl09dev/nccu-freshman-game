@@ -9,8 +9,11 @@
 //   lines    互動時的對話
 //   minigame （選填）對話完要開的小遊戲 id（見 MinigameScene.js）
 //   after    （選填）小遊戲／對話結束後再講的話
-//   give     （選填）完成後拿到的道具
+//   give     （選填）完成後拿到的道具（圖示和說明在 items.js）
 //   setFlag  （選填）完成後打開的旗標
+//   outcomes （選填）小遊戲贏／輸結果不同時用：{ win: {...}, lose: {...} }，
+//            裡面的 after、give、setFlag 會蓋掉上面的
+//   needFlag （支線選填）除了 unlockAfter，還要這個旗標才會出現
 //
 // ⚠️ 標了 TODO 的地方是還沒跟學校官方資料確認過的內容。
 
@@ -59,7 +62,9 @@ export function mainQuests(college) {
         '教務處：查到之後記下來，之後登入系統都要用。',
       ],
       minigame: 'student_id',
-      after: ['教務處：之後 iNCCU 的帳號就是你的學號。'],
+      // TODO：確認新生實際領學生證的時間和地點，這裡先在查學號時一起拿
+      after: ['教務處：之後 iNCCU 的帳號就是你的學號。', '教務處：這是你的學生證，要收好喔！'],
+      give: '學生證',
       setFlag: 'hasStudentId',
     },
     {
@@ -206,15 +211,29 @@ export const SIDE_QUESTS = [
     setFlag: 'healthDone',
   },
   {
+    // 走到藍鵲附近，牠會飛下來叼走學生證（動畫在 WorldScene 的 magpieSteal），
+    // 飛到 MAGPIE_STEAL.perch 停著；追過去跟牠互動才開小遊戲
     id: 'magpie',
-    title: '學生證被藍鵲叼走了！',
-    hint: '藍鵲在醉夢溪附近，小心不要被巴頭。',
+    title: '醉夢溪旁的藍鵲',
+    hint: '總圖東南邊、醉夢溪旁有隻藍鵲。牠會搶東西，被搶了就追過去拿回來！',
     unlockAfter: 'go_up',
     target: 'magpie',
-    lines: ['嘎——！！', '（台灣藍鵲俯衝下來，叼走了你的學生證！）'],
+    lines: [
+      '嘎嘎！（藍鵲叼著你的學生證，一副「有本事來拿」的樣子。）',
+      '（衝過去嚇牠！躲過牠的俯衝攻擊，牠就會鬆口。）',
+    ],
     minigame: 'magpie',
-    after: ['（學生證掉進草叢找不到了……只好去補辦。）'],
-    setFlag: 'lostCard',
+    outcomes: {
+      win: {
+        after: ['（藍鵲撲空太多次，氣得嘴巴一鬆——）', '（學生證掉下來了！趕快撿起來。）'],
+        give: '學生證',
+        setFlag: 'cardBack',
+      },
+      lose: {
+        after: ['（藍鵲叼著學生證飛走了，怎麼找都找不到……只好去補辦。）'],
+        setFlag: 'lostCard',
+      },
+    },
   },
   {
     id: 'replace_card',
@@ -222,11 +241,25 @@ export const SIDE_QUESTS = [
     // TODO：確認學生證補辦的實際承辦單位與地點
     hint: '去行政大樓問學生證補辦。',
     unlockAfter: 'magpie',
+    needFlag: 'lostCard', // 小遊戲贏了、學生證拿回來，就不用補辦
     target: 'admin',
     lines: ['承辦人員：學生證遺失要補辦對吧？填好表單就可以了。', '（拿到新的學生證！）'],
     give: '學生證',
   },
 ];
+
+// 藍鵲搶學生證：在 map 這張地圖、離藍鵲 radius 格以內（走路格數）就會發生
+// perch：叼走之後飛去停的地方（要是走得到的空地，離原本的位置要比 radius 遠）
+export const MAGPIE_STEAL = {
+  map: 'down',
+  radius: 3,
+  perch: { x: 42, y: 19 },
+  lines: [
+    '嘎——！！',
+    '（台灣藍鵲俯衝下來，一口叼走了你的學生證！）',
+    '（牠飛到東邊的草地上，還在得意地叫……快追過去拿回來！）',
+  ],
+};
 
 // 沒有任務時的閒聊
 export const SMALL_TALK = {

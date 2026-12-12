@@ -2,6 +2,7 @@
 // Phaser 只負責畫地圖和角色。
 
 import { COLLEGES, CHAPTERS } from '../data/quests.js';
+import { ITEMS, ITEM_SHEET } from '../data/items.js';
 import { state } from '../state.js';
 import { play, soundOn, setSound } from './sound.js';
 
@@ -132,10 +133,70 @@ export function toggleLog(force) {
   box.hidden = false;
 }
 
+// ---------- 背包 ----------
+const BAG_SLOTS = 8;
+
+// 道具圖示（HTML，用 CSS 把 Items.png 的某一格放大成 size×size）
+export function itemIcon(name, size = 48) {
+  const info = ITEMS[name];
+  const span = document.createElement('span');
+  span.className = 'item-icon';
+  span.style.width = span.style.height = `${size}px`;
+  if (info) {
+    span.style.backgroundImage = `url(${ITEM_SHEET.file})`;
+    span.style.backgroundSize = `${ITEM_SHEET.count * size}px ${size}px`;
+    span.style.backgroundPosition = `-${info.icon * size}px 0`;
+  } else {
+    span.textContent = '？'; // items.js 還沒加這個道具
+    span.classList.add('unknown');
+  }
+  return span;
+}
+
+export function toggleBag(force) {
+  const box = $('bag');
+  const open = force !== undefined ? force : box.hidden;
+  if (!open) {
+    box.hidden = true;
+    return;
+  }
+  const items = state.data.items;
+  const grid = $('bag-grid');
+  const desc = $('bag-desc');
+  grid.innerHTML = '';
+  const show = (name, slot) => {
+    grid.querySelectorAll('.bag-slot').forEach((s) => s.classList.toggle('selected', s === slot));
+    desc.innerHTML = '';
+    const b = document.createElement('b');
+    b.textContent = name;
+    desc.append(b, document.createElement('br'), (ITEMS[name] && ITEMS[name].desc) || '');
+  };
+  for (let i = 0; i < Math.max(BAG_SLOTS, items.length); i++) {
+    const name = items[i];
+    const slot = document.createElement('button');
+    slot.type = 'button';
+    slot.className = 'bag-slot';
+    if (name) {
+      slot.setAttribute('aria-label', name);
+      slot.append(itemIcon(name));
+      slot.onclick = () => show(name, slot);
+    } else {
+      slot.disabled = true;
+      slot.setAttribute('aria-label', '空格');
+    }
+    grid.appendChild(slot);
+  }
+  if (items.length) show(items[0], grid.firstChild);
+  else desc.textContent = '背包空空的，去解任務拿道具吧！';
+  box.hidden = false;
+}
+
 // ---------- 徽章提示 ----------
-export function toast(text) {
+// item：拿到道具時傳道具名稱，會在文字前面加圖示
+export function toast(text, item) {
   const t = $('toast');
   t.textContent = text;
+  if (item && ITEMS[item]) t.prepend(itemIcon(item, 32));
   t.hidden = false;
   clearTimeout(t._timer);
   t._timer = setTimeout(() => (t.hidden = true), 2600);
@@ -167,6 +228,15 @@ export function setupTouch() {
   });
   $('btn-log').onclick = () => toggleLog();
   $('log-close').onclick = () => toggleLog(false);
+  $('btn-bag').onclick = () => toggleBag();
+  $('bag-close').onclick = () => toggleBag(false);
+  // 電腦：按 B 開關背包（小遊戲裡打字時不算）
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'b' && e.key !== 'B') return;
+    if (e.target instanceof HTMLElement && e.target.matches('input, textarea, select, [contenteditable]')) return;
+    if (!$('minigame').hidden || $('top-btns').hidden) return;
+    toggleBag();
+  });
   // 音效開關（在任務清單裡）
   const soundBtn = $('sound-btn');
   const showSound = () => (soundBtn.textContent = soundOn() ? '🔊 音效：開' : '🔇 音效：關');
