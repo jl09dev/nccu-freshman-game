@@ -39,6 +39,8 @@ const POINTS = [100, 85, 70, 55, 40, 30, 20, 15, 10];
 // TODO：待確認 沒排序的課實際分到多少點
 const UNRANKED_POINTS = 5;
 
+// TODO：待確認 107 手冊說「第一階段初選」不開放登記通識、體育，第二階段才開放全部科目；
+// 任務叫「一階選課」但目標含通識，要不要改成第二階段或拿掉通識目標？
 const GOAL = { required: 2, general: 1, credits: 9 };
 const GOAL_TEXT = `選上 ${GOAL.required} 門不同的必修 + 至少 ${GOAL.general} 門通識，總共至少 ${GOAL.credits} 學分`;
 
