@@ -1,4 +1,5 @@
 // 像素素材清單：Ninja Adventure Asset Pack（Pixel-boy & AAA，CC0 授權）
+// 台灣藍鵲、道具圖示是本專案自己畫的（tools/draw-pixel-art.py 產生，CC0）
 // https://pixel-boy.itch.io/ninja-adventure-asset-pack
 //
 // SHEETS：素材圖片。w、h 是每一格的寬高，沒寫就是 16×16。
@@ -18,7 +19,8 @@ export const SHEETS = {
   boy: { file: 'assets/characters/Boy.png' }, // 主角
   girl: { file: 'assets/characters/Princess.png' }, // 學姊
   dog: { file: 'assets/animals/DogOrange.png', w: 18, h: 16 }, // 校狗花花
-  bird: { file: 'assets/animals/ParrotBlue.png' }, // 台灣藍鵲
+  magpie: { file: 'assets/animals/BlueMagpie.png' }, // 台灣藍鵲（本專案自己畫的，CC0）：0 停著、1～2 飛、3～4 叼著學生證飛
+  items: { file: 'assets/items/Items.png' }, // 道具（本專案自己畫的，CC0）：順序見 src/data/items.js
 };
 
 // 草地放在最底層，有透明邊的圖（樹叢、花、房子邊角）才不會露出黑底
@@ -78,6 +80,11 @@ export const TEXTURES = {
   ...character('player', 'boy', true),
   ...character('npc', 'girl', false),
   'dog-down': [['dog', 0, { x: -1 }]],
-  'magpie-down': [['bird', 0]],
+  'magpie-down': [['magpie', 0]],
+  'magpie-fly-1': [['magpie', 1]],
+  'magpie-fly-2': [['magpie', 2]],
+  'magpie-fly-card-1': [['magpie', 4]], // 叼著學生證，翅膀往上
+  'magpie-fly-card-2': [['magpie', 3]], // 叼著學生證，翅膀往下
+  'item-card': [['items', 0]], // 被藍鵲叼走時飛起來的學生證
   'sign-down': [['nature', 197]],
 };

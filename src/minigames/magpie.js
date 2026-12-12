@@ -6,7 +6,7 @@ export function run(root, done) {
   let disposed = false, returned = false, stopRound = () => {};
   const boy = new Image(), bird = new Image();
   boy.src = new URL('../../assets/characters/Boy.png', import.meta.url);
-  bird.src = new URL('../../assets/animals/ParrotBlue.png', import.meta.url);
+  bird.src = new URL('../../assets/animals/BlueMagpie.png', import.meta.url); // 第 3 格：往下俯衝
 
   function cleanup() {
     disposed = true;
@@ -27,7 +27,7 @@ export function run(root, done) {
     root.append(stage);
     if (!ctx) {
       showResult(root, { success: false, title: '無法開啟遊戲畫面',
-        lines: ['請換個支援畫布的瀏覽器再試一次。', '但學生證還是被叼走了！'],
+        lines: ['請換個支援畫布的瀏覽器再試一次。'],
         onRetry: start, onBack: () => back(false) });
       return;
     }
@@ -78,7 +78,8 @@ export function run(root, done) {
     function finish(success) {
       stopRound();
       showResult(root, { success, title: success ? '成功撐過 15 秒！' : '被藍鵲撞到三次了！',
-        lines: ['但學生證還是被叼走了！'], onRetry: success ? undefined : start,
+        lines: [success ? '藍鵲撲空太多次，氣得把學生證丟下來了！' : '藍鵲叼著學生證飛走了……可以再試一次，或放棄去補辦。'],
+        onRetry: success ? undefined : start,
         onBack: () => back(success) });
     }
     function sprite(image, sx, px, py, color) {
@@ -94,7 +95,7 @@ export function run(root, done) {
       ctx.fillStyle = '#b97b60'; ctx.fillRect(0, height - 44, width, 44);
       ctx.fillStyle = '#cce2c4';
       for (let i = 0; i < width; i += 32) ctx.fillRect(i, 0, 16, height - 44);
-      for (const enemy of birds) sprite(bird, 0, enemy.x, enemy.y, '#3477cb');
+      for (const enemy of birds) sprite(bird, 32, enemy.x, enemy.y, '#3477cb');
       if (invincible <= 0 || Math.floor(invincible * 12) % 2 === 0) sprite(boy, 16, x, y, '#e7a24b');
       status.textContent = `剩餘 ${Math.ceil(Math.max(0, 15 - elapsed))} 秒　愛心 ${'♥'.repeat(hearts)}${'♡'.repeat(3 - hearts)}`;
     }
@@ -139,7 +140,7 @@ export function run(root, done) {
   howToPlay(root, { title: '躲藍鵲大作戰', steps: [
     '在畫面下方左右移動，躲開從上方俯衝的藍鵲，牠們會越來越快！',
     '電腦按 ← → 或 A／D；手機按住下方的左右大按鈕持續移動。',
-    '撐過 15 秒就贏，被撞 3 次就輸；受傷後會短暫閃爍無敵，輸了可以再玩一次。',
+    '撐過 15 秒，藍鵲就會放棄、把學生證丟下來；被撞 3 次就輸。受傷後會短暫閃爍無敵，輸了可以再玩一次。',
   ] }, start);
   return cleanup;
 }

@@ -5,7 +5,8 @@
 //      （會走紅磚道、過橋、爬好漢坡、搭國際大樓電梯，跟真的玩一樣）
 //   2. 每個任務要開的小遊戲都有檔案，而且有匯出 run()
 //   3. 照 state.js 的規則完成任務：5 個徽章、通關碼、支線解鎖、沒體檢會被擋
-//   4. 舊存檔：位置站不住會回起點、存檔 key 沒變
+//   4. 舊存檔：位置站不住會回起點、存檔 key 沒變、舊存檔補學生證
+//   5. 藍鵲搶學生證：飛去停的地方走得到；小遊戲贏了拿回學生證、輸了要補辦
 //
 // 用法（在專案資料夾）：node tools/playthrough-check.mjs
 // 只用 Node 內建功能，不用 npm install。這不是遊戲的一部分，遊戲本身不會載入它。
@@ -23,7 +24,8 @@ globalThis.localStorage = {
 
 const root = new URL('../', import.meta.url);
 const { buildMap, mapStart, walkable, SOLID, ELEVATORS, findTarget } = await import(new URL('src/data/maps.js', root));
-const { COLLEGES, SIDE_QUESTS, mainQuests } = await import(new URL('src/data/quests.js', root));
+const { COLLEGES, SIDE_QUESTS, mainQuests, MAGPIE_STEAL } = await import(new URL('src/data/quests.js', root));
+const { ITEMS } = await import(new URL('src/data/items.js', root));
 const { state } = await import(new URL('src/state.js', root));
 
 const MAPS = { down: buildMap('down'), up: buildMap('up') };
@@ -111,7 +113,8 @@ for (const id of games) {
 if (!errors) console.log(`  ✓ ${[...games].join('、')} 都有檔案和 run()`);
 
 // ---------- 從頭玩到尾 ----------
-function play(college) {
+function play(college, i) {
+  const loseMagpie = i % 2 === 1; // 一半的學院輸掉藍鵲小遊戲（要補辦），一半贏（拿回來）
   store.clear();
   state.newGame(college.id);
   let pos = { map: 'down', ...mapStart('down') };
@@ -125,7 +128,14 @@ function play(college) {
     if (!r) return fail(`${college.name}：走不到「${q.title}」的目標 ${t.name}`);
     steps += r.steps;
     pos = { map: r.map, x: r.x, y: r.y };
-    state.complete(q);
+    if (q.id === 'magpie') {
+      // 藍鵲先搶走學生證（WorldScene 的 magpieSteal 做的事）
+      if (!state.hasItem('學生證')) fail(`${college.name}：藍鵲來搶的時候身上沒有學生證`);
+      state.takeItem('學生證');
+      state.data.flags.cardStolen = true;
+    }
+    const o = q.outcomes && q.outcomes[loseMagpie ? 'lose' : 'win'];
+    state.complete(o ? { ...q, ...o } : q);
     log.push(q.title);
     return true;
   };
@@ -156,11 +166,14 @@ function play(college) {
   if (state.currentMain()) fail(`${college.name}：主線沒有走完，卡在「${state.currentMain().title}」`);
   if (d.badges.length !== 5) fail(`${college.name}：徽章 ${d.badges.length} 個（應該 5 個）`);
   if (!triedLocked) fail(`${college.name}：沒有遇到「沒體檢被停權」的關卡`);
-  const leftSides = SIDE_QUESTS.filter((q) => !d.done.includes(q.id));
+  const leftSides = SIDE_QUESTS.filter((q) => !d.done.includes(q.id) && (!q.needFlag || d.flags[q.needFlag]));
   if (leftSides.length) fail(`${college.name}：支線沒解鎖或沒做完：${leftSides.map((q) => q.title).join('、')}`);
   if (!/^NCCU-\d{6}$/.test(state.clearCode())) fail(`${college.name}：通關碼格式不對`);
+  if (!d.items.includes('學生證')) fail(`${college.name}：通關時背包裡沒有學生證`);
+  if (loseMagpie !== d.done.includes('replace_card')) fail(`${college.name}：藍鵲${loseMagpie ? '輸了卻沒有補辦' : '贏了卻還要補辦'}`);
+  for (const it of d.items) if (!ITEMS[it]) fail(`${college.name}：道具「${it}」在 items.js 沒有圖示和說明`);
   console.log(
-    `  ✓ ${college.name}：${log.length} 個任務、${d.badges.length} 個徽章、大約走 ${steps} 格，通關碼 ${state.clearCode()}`,
+    `  ✓ ${college.name}：${log.length} 個任務、${d.badges.length} 個徽章、大約走 ${steps} 格，藍鵲${loseMagpie ? '輸了→補辦' : '贏了→拿回'}，通關碼 ${state.clearCode()}`,
   );
 }
 
@@ -170,6 +183,25 @@ COLLEGES.forEach(play);
 if (errors === before) console.log('  ✓ 四個學院都能通關');
 
 // ---------- 舊存檔 ----------
+console.log('【藍鵲搶學生證】');
+{
+  const b0 = errors;
+  const m = MAPS[MAGPIE_STEAL.map];
+  const home = m.npcs.find((n) => n.id === 'magpie');
+  const p = MAGPIE_STEAL.perch;
+  // 把藍鵲搬到飛去停的地方，跟 WorldScene 一樣
+  const moved = { ...m, npcs: m.npcs.map((n) => (n.id === 'magpie' ? { ...n, ...p } : n)) };
+  const homeless = { ...m, npcs: m.npcs.filter((n) => n.id !== 'magpie') };
+  if (!home) fail('地圖上沒有藍鵲');
+  else if (Math.abs(home.x - p.x) + Math.abs(home.y - p.y) <= MAGPIE_STEAL.radius) fail('藍鵲飛去停的地方離原本的位置太近，會一直被觸發');
+  if (!walkable(homeless, p.x, p.y)) fail(`藍鵲飛去停的地方 (${p.x},${p.y}) 不是空地`);
+  const saved = MAPS[MAGPIE_STEAL.map];
+  MAPS[MAGPIE_STEAL.map] = moved;
+  if (!route({ map: 'down', ...mapStart('down') }, 'magpie')) fail('走不到藍鵲飛去停的地方');
+  MAPS[MAGPIE_STEAL.map] = saved;
+  if (errors === b0) console.log(`  ✓ 藍鵲飛到 (${p.x},${p.y})，是空地、走得到`);
+}
+
 console.log('【舊存檔】');
 store.clear();
 state.newGame('commerce');
@@ -178,6 +210,16 @@ if (!store.has('nccu-freshman-save-v1')) fail('存檔 key 不是 nccu-freshman-s
 const admin = findTarget('admin');
 if (walkable(MAPS.down, admin.x, admin.y)) fail('建築屋頂竟然站得住，舊存檔檢查會失效');
 else console.log('  ✓ 存檔 key 沒變；站在房子裡的舊位置會被判定站不住、送回起點');
+// 舊存檔：以前學生證不是道具，查過學號的要補進背包；已經被叼走（lostCard）的不補
+const oldSave = (done, flags) => {
+  store.set('nccu-freshman-save-v1', JSON.stringify({ college: 'commerce', map: 'down', x: null, y: null, dir: 'up', questIndex: 3, done, flags, items: ['新生包'], badges: [] }));
+  state.load();
+  return state.data.items.includes('學生證');
+};
+if (!oldSave(['meet_senior', 'get_id', 'open_mail'], { hasStudentId: true })) fail('舊存檔查過學號，背包卻沒補學生證');
+else if (oldSave(['meet_senior', 'get_id', 'open_mail', 'go_up', 'magpie'], { hasStudentId: true, lostCard: true })) fail('舊存檔學生證已經被叼走，不應該補');
+else if (!state.activeSides().some((q) => q.id === 'replace_card')) fail('舊存檔被叼走後應該能補辦');
+else console.log('  ✓ 舊存檔：查過學號的補上學生證；以前被叼走的不補、可以去補辦');
 
 console.log(errors ? `\n有 ${errors} 個問題` : '\n全部通過 ✓');
 process.exit(errors ? 1 : 0);

@@ -19,6 +19,17 @@ function fresh(college) {
   };
 }
 
+// 舊存檔補資料（存檔 key 不變，所以舊進度要在讀進來時補齊）
+function migrate(d) {
+  d.items = d.items || [];
+  d.flags = d.flags || {};
+  d.done = d.done || [];
+  // 以前學生證不是道具：查過學號、又還沒被藍鵲叼走的，補進背包
+  if (d.done.includes('get_id') && !d.flags.cardStolen && !d.flags.lostCard && !d.items.includes('學生證')) {
+    d.items.push('學生證');
+  }
+}
+
 export const state = {
   data: null,
 
@@ -37,6 +48,7 @@ export const state = {
     } catch {
       this.data = null;
     }
+    if (this.data) migrate(this.data);
     return this.data;
   },
 
@@ -76,7 +88,20 @@ export const state = {
   },
 
   activeSides() {
-    return SIDE_QUESTS.filter((q) => this.isDone(q.unlockAfter) && !this.isDone(q.id));
+    return SIDE_QUESTS.filter(
+      (q) => this.isDone(q.unlockAfter) && !this.isDone(q.id) && (!q.needFlag || this.data.flags[q.needFlag]),
+    );
+  },
+
+  // ---------- 道具 ----------
+  hasItem(name) {
+    return this.data.items.includes(name);
+  },
+
+  // 拿走道具（例如學生證被藍鵲叼走）
+  takeItem(name) {
+    this.data.items = this.data.items.filter((i) => i !== name);
+    this.save();
   },
 
   // 回傳這次拿到的徽章（沒有就是 null）
