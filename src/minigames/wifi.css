@@ -1,0 +1,90 @@
+/* 設定校園網路（模擬練習）：顏色、排版照 iNCCU 真的畫面，但不放學校 logo */
+.wf { color: #2b2b2b; }
+.wf-goal { position: sticky; top: 0; z-index: 1; background: #fffbea; border: 2px solid #3b2a20; border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; font-size: 14px; }
+.wf-goal .mg-sim-tag { margin: 0 6px 0 0; }
+.wf-step { color: #655340; font-size: 12px; margin-right: 6px; }
+.wf-small { font-size: 12px; color: #666; }
+.wf-card p { margin: 6px 0; }
+.wf-net { background: #fff; border-left: 4px solid #2f5fa0; padding: 6px 10px; margin: 8px 0; }
+.wf-net h3 { margin: 0 0 2px; font-size: 16px; }
+.wf-note { font-size: 13px; margin-bottom: 6px; }
+.wf-note code { background: #fff; padding: 1px 6px; border-radius: 4px; }
+.wf-row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.wf-row-btns.col { flex-direction: column; }
+.wf-row-btns .mg-btn { min-height: 44px; white-space: normal; }
+
+/* 像網頁連結的按鈕 */
+.wf-link { background: none; border: 0; padding: 4px 2px; min-height: 32px; font: inherit; color: #1f5a9e; cursor: pointer; text-decoration: none; }
+.wf-link:hover, .wf-link:focus-visible { text-decoration: underline; }
+.wf-glow { animation: wf-glow 1.2s ease-in-out infinite; border-radius: 4px; }
+@keyframes wf-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(244, 211, 94, 0); } 50% { box-shadow: 0 0 0 4px rgba(244, 211, 94, 0.9); } }
+.wf-target { background: #fff6c8; border-radius: 4px; }
+
+/* 手機設定 */
+.wf-phone { max-width: 340px; margin: 0 auto; background: #f2f2f7; border: 3px solid #333; border-radius: 22px; padding: 10px; }
+.wf-phone-top { display: flex; gap: 12px; align-items: center; color: #1f6fe0; padding: 4px 6px 10px; }
+.wf-phone-top b { color: #111; }
+.wf-row { display: flex; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; background: #fff; border: 0; border-bottom: 1px solid #ddd; padding: 8px 12px; font: inherit; text-align: left; cursor: pointer; }
+.wf-row:first-of-type { border-radius: 10px 10px 0 0; }
+.wf-row:last-of-type { border-radius: 0 0 10px 10px; }
+.wf-row-v { color: #777; font-family: monospace; }
+
+/* 假瀏覽器 */
+.wf-browser { border: 2px solid #3b4a54; border-radius: 6px; overflow: hidden; background: #fff; }
+.wf-addr { background: #2e3b42; color: #dfe6ea; font-size: 12px; padding: 5px 10px; display: flex; gap: 6px; align-items: center; overflow-wrap: anywhere; }
+.wf-fake { color: #f4d35e; font-size: 11px; }
+.wf-page { font-family: "Times New Roman", "Noto Serif TC", serif; font-size: 14px; }
+
+/* iNCCU 首頁 */
+.wf-inccu-bar { background: #7c2a30; color: #fff; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 4px; padding: 2px 8px; font-size: 13px; }
+.wf-inccu-bar b { margin-right: 4px; }
+.wf-toplink { color: #fff; border-left: 1px solid rgba(255, 255, 255, 0.5); padding: 2px 6px; min-height: 36px; }
+.wf-inccu-banner { background: linear-gradient(#1e4c79, #3a6e9b 60%, #2b5a86); color: #fff; padding: 14px 12px; display: flex; justify-content: space-between; align-items: center; }
+.wf-inccu-logo { font: italic bold 26px Georgia, serif; letter-spacing: 1px; }
+.wf-inccu-school { font-size: 12px; color: #f4d35e; }
+.wf-tabs { background: #2b5a86; display: flex; gap: 2px; padding: 0 8px; font-size: 13px; }
+.wf-tabs span { background: #d4d4d4; padding: 3px 10px; border-radius: 3px 3px 0 0; }
+.wf-tabs span.on { background: #e5e68e; font-weight: bold; }
+.wf-tabs span.plain { background: none; color: #fff; }
+.wf-inccu-body { background: #e5e68e; padding: 8px; }
+.wf-alert { background: #fffb9e; border: 1px solid #e0d36a; padding: 4px 8px; margin-bottom: 8px; font-size: 13px; }
+.wf-alert b { color: #c00; }
+.wf-box { background: #fff; max-width: 520px; margin: 0 auto; }
+.wf-box-h { background: linear-gradient(#b4471f, #8a200a); color: #fff; font-weight: bold; padding: 3px 8px; }
+.wf-box ul { margin: 0; padding: 6px 8px 6px 26px; }
+.wf-box li .wf-link { text-align: left; }
+
+/* 個人設定 */
+.wf-set-head { display: flex; align-items: flex-end; gap: 6px; padding: 10px 10px 0; }
+.wf-set-tag { background: #5d8ba1; color: #fff; font-size: 20px; padding: 10px 12px; }
+.wf-right { margin-left: auto; align-self: flex-start; font-size: 12px; }
+.wf-set-name { background: #e8e8e8; margin: 6px 10px; padding: 2px 8px; }
+.wf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; padding: 4px 10px 12px; }
+.wf-panel { background: #ebebeb; border: 1px solid #b9c4d0; }
+.wf-panel h4 { margin: 0; color: #fff; font-size: 20px; padding: 8px 10px; background: repeating-linear-gradient(135deg, #7c97b6 0 6px, #6f8bab 6px 12px); }
+.wf-panel-b { padding: 4px 10px 8px; }
+.wf-panel-b p { margin: 6px 0; }
+.wf-mac { margin: 4px 0 6px 2em; }
+.wf-mac-note { margin-left: 0.3em; }
+
+/* 新增網卡表單 */
+.wf-form { padding: 12px; display: grid; gap: 4px; max-width: 420px; }
+.wf-form h4 { margin: 0 0 6px; }
+.wf-form input { min-height: 40px; padding: 4px 8px; border: 1px solid #999; border-radius: 3px; font-family: monospace; }
+
+/* 校務資訊系統（eduroam） */
+.wf-sso-bar { font-size: 12px; text-align: right; padding: 3px 8px; }
+.wf-sso-banner { background: linear-gradient(90deg, #5fc8de, #a9e4f0); padding: 10px 14px; display: flex; flex-direction: column; color: #0d3a63; }
+.wf-sso-banner b { font-size: 24px; letter-spacing: 2px; }
+.wf-sso-tabs { display: flex; flex-wrap: wrap; gap: 2px; background: #a9e4f0; padding: 0 8px; border-bottom: 4px solid #9b3fcf; }
+.wf-sso-tabs span { background: #1f3c6e; color: #fff; padding: 4px 10px; font-size: 13px; }
+.wf-sso-tabs span.on { background: #9b3fcf; }
+.wf-crumb { font-weight: bold; padding: 8px 10px; font-size: 13px; }
+.wf-edu { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 10px; align-items: center; padding: 6px 12px; font-family: Arial, "Noto Sans TC", sans-serif; }
+.wf-edu-l { text-align: right; }
+.wf-pw { display: inline-block; vertical-align: middle; width: 160px; max-width: 100%; height: 34px; line-height: 34px; padding: 0 6px; border: 1px solid #bbb; border-radius: 4px; background: #f6f6f6; color: #333; font-size: 12px; margin-right: 6px; }
+.wf-warn { color: #888; font-size: 12px; }
+.wf-expiry { color: #0b3fb8; font-weight: bold; }
+.wf-sso-btn { background: #12a9e8; color: #fff; border: 0; border-radius: 4px; min-height: 44px; padding: 6px 18px; font-size: 16px; cursor: pointer; margin: 8px 0; }
+.wf-quiz { background: #fffbea; border: 2px dashed #b9a77f; border-radius: 6px; margin: 8px 12px; padding: 8px 10px; font-family: inherit; }
+.wf-ok { color: #1d6b2e; font-weight: bold; padding: 0 12px 8px; }
