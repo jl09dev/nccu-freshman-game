@@ -14,6 +14,7 @@ export const SHEETS = {
   water: { file: 'assets/tiles/TilesetWater.png' }, // 一排 28 格：水、木橋
   house: { file: 'assets/tiles/TilesetHouse.png' }, // 一排 33 格：紅磚房子
   element: { file: 'assets/tiles/TilesetElement.png' }, // 一排 16 格：石階
+  campus: { file: 'assets/tiles/CampusExtra.png' }, // 本專案自己畫的（CC0）：0 紅磚道、1 柏油路、2 柏油路＋虛線
   boy: { file: 'assets/characters/Boy.png' }, // 主角
   girl: { file: 'assets/characters/Princess.png' }, // 學姊
   dog: { file: 'assets/animals/DogOrange.png', w: 18, h: 16 }, // 校狗花花
@@ -57,7 +58,7 @@ function house(look, col) {
 
 export const TEXTURES = {
   'tile-0': [GRASS], // 草地
-  'tile-1': [['floor', 418]], // 道路（淺灰石板）
+  'tile-1': [['campus', 0]], // 紅磚道
   'tile-2': [GRASS, ['house', 80]], // 牆（有窗戶）
   'tile-3': [GRASS, ['house', 79]], // 門
   'tile-4': [GRASS, ['nature', 241]], // 樹叢
@@ -66,6 +67,8 @@ export const TEXTURES = {
   'tile-7': [GRASS, ['house', 46]], // 屋頂
   'tile-8': [GRASS, ['element', 201]], // 石階（好漢坡）
   'tile-9': [GRASS, ['nature', 267]], // 花
+  'tile-10': [['campus', 1]], // 柏油路（指南路、環山道）
+  'tile-11': [['campus', 2]], // 柏油路，下緣有白色虛線
 
   // 三種房子（maps.js 的 look）＋邊角，WorldScene 會看旁邊的格子挑圖
   ...house('red', 12),

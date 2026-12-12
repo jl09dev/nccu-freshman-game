@@ -95,7 +95,7 @@ export function mainQuests(college) {
       id: 'go_up',
       chapter: 2,
       title: '上山入住自強宿舍',
-      hint: '走右上角的好漢坡，或搭國際大樓的電梯上山。',
+      hint: '走右下角的好漢坡，或搭國際大樓的電梯上山。',
       target: 'ziqiang',
       lines: [
         '宿舍阿姨：歡迎入住！這是你的鑰匙。',

@@ -8,7 +8,7 @@ import { SHEETS, TEXTURES } from '../data/assets.js';
 
 const TILE_COLORS = {
   [T.GRASS]: { base: 0x7cc576, dot: 0x6ab364 },
-  [T.ROAD]: { base: 0xd8c9a3, dot: 0xcbb98f },
+  [T.ROAD]: { base: 0xc4604a, dot: 0x96483a },
   [T.WALL]: { base: 0xe8e0d0, dot: 0xb8ae9a },
   [T.DOOR]: { base: 0x8a5a3c, dot: 0x5e3a24 },
   [T.TREE]: { base: 0x3f8a4a, dot: 0x2d6b37 },
@@ -17,6 +17,8 @@ const TILE_COLORS = {
   [T.ROOF]: { base: 0xc8554a, dot: 0xa8443b },
   [T.STAIRS]: { base: 0xbdb3a0, dot: 0x8f8676 },
   [T.FLOWER]: { base: 0x7cc576, dot: 0xf4d35e },
+  [T.ASPHALT]: { base: 0x5c5f67, dot: 0x52555d },
+  [T.ASPHALT_LINE]: { base: 0x5c5f67, dot: 0xe8e4d6 },
 };
 
 export class BootScene extends Phaser.Scene {

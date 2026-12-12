@@ -11,7 +11,9 @@ const PX = 12; // canvas 上一格畫幾個像素（再用 CSS 縮放）
 
 const TILE_COLOR = {
   [T.GRASS]: '#6aa84f',
-  [T.ROAD]: '#ece8df',
+  [T.ROAD]: '#d27058',
+  [T.ASPHALT]: '#5c5f67',
+  [T.ASPHALT_LINE]: '#5c5f67',
   [T.WATER]: '#6fd0e8',
   [T.BRIDGE]: '#e89a4a',
   [T.TREE]: '#3d7a35',
@@ -169,6 +171,20 @@ export function draw() {
     ctx.fillText('好漢坡', cx, cy);
   });
 
+  // 地名（溪、路、橋），放大時才寫，免得小地圖太擠
+  if (big) {
+    ctx.font = `${fontPx * 0.8}px "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif`;
+    (map.labels || []).forEach((l) => {
+      const cx = (l.x + 0.5) * PX;
+      const cy = (l.y + 0.5) * PX;
+      ctx.lineWidth = 3 * k;
+      ctx.strokeStyle = '#000000aa';
+      ctx.strokeText(l.text, cx, cy);
+      ctx.fillStyle = '#d8f3ff';
+      ctx.fillText(l.text, cx, cy);
+    });
+  }
+
   // 5. NPC（小黃點，放大時寫名字）
   map.npcs.forEach((n) => {
     const cx = (n.x + 0.5) * PX;
@@ -200,6 +216,6 @@ export function draw() {
   const main = mainT;
   let note = '';
   if (main && main.map === map.key) note = `目標：${main.name}（金色框）`;
-  else if (main) note = `目標在${mapName(main.map)}：${main.map === 'up' ? '走右上角好漢坡，或搭國際大樓電梯' : '走好漢坡下山，或搭國際大樓電梯'}`;
+  else if (main) note = `目標在${mapName(main.map)}：${main.map === 'up' ? '走右下角好漢坡，或搭國際大樓電梯' : '走上面的好漢坡下山，或搭國際大樓電梯'}`;
   $('mm-note').textContent = `${map.name}｜${note}${big ? '　（點一下縮小）' : ''}`;
 }

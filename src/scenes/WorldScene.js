@@ -1,6 +1,6 @@
 // 主要的走地圖場景：一格一格走（寶可夢那種），面向東西按 A 互動。
 
-import { TILE, T, SOLID, buildMap, mapStart, ELEVATORS, buildingName, findTarget } from '../data/maps.js';
+import { TILE, T, SOLID, buildMap, mapStart, walkable, ELEVATORS, buildingName, findTarget } from '../data/maps.js';
 import * as minimap from '../ui/minimap.js';
 import { SIDE_QUESTS, SMALL_TALK } from '../data/quests.js';
 import { state } from '../state.js';
@@ -65,6 +65,22 @@ export class WorldScene extends Phaser.Scene {
       }),
     );
 
+    // 地名（溪、路、橋）：直接寫在地上，淡淡的
+    (this.map.labels || []).forEach((l) => {
+      const txt = this.add
+        .text((l.x + 0.5) * TILE, (l.y + 0.5) * TILE, l.text, {
+          fontFamily: 'sans-serif',
+          fontSize: '7px',
+          color: '#ffffff',
+          stroke: '#00000088',
+          strokeThickness: 2,
+        })
+        .setOrigin(0.5)
+        .setAlpha(0.85)
+        .setResolution(6);
+      this.layer.add(txt);
+    });
+
     // 建築名牌：掛在門的正上方
     this.map.buildings.forEach((b) => {
       const label = this.add
@@ -91,6 +107,12 @@ export class WorldScene extends Phaser.Scene {
     this.tx = x ?? start.x;
     this.ty = y ?? start.y;
     this.dir = dir || start.dir;
+    // 舊存檔的位置在新地圖上可能變成房子或水裡，站不住就回到這張地圖的起點
+    if (!walkable(this.map, this.tx, this.ty)) {
+      this.tx = start.x;
+      this.ty = start.y;
+      this.dir = start.dir;
+    }
     if (this.player) this.player.destroy();
     this.player = this.add.image(this.tx * TILE, this.ty * TILE, `player-${this.dir}`).setOrigin(0);
 
