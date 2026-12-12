@@ -1,0 +1,7 @@
+.magpie-game { width: 100%; max-width: 480px; margin: 0 auto; }
+.magpie-status { text-align: center; font-weight: bold; margin: 8px 0; }
+.magpie-canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 3px solid #3b2a20; box-sizing: border-box; }
+.magpie-help { text-align: center; font-size: 14px; margin: 8px 0; }
+.magpie-controls { display: flex; gap: 16px; justify-content: space-between; }
+.magpie-controls .mg-btn { flex: 1; min-width: 44px; min-height: 56px; margin: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.magpie-controls .mg-btn:active { background: #f4d35e; transform: translateY(2px); }
