@@ -37,6 +37,24 @@ function character(prefix, sheet, withWalk) {
   return out;
 }
 
+// 一種房子在 TilesetHouse 佔 4 格寬：第 1 排屋頂上緣、第 2 排屋簷、第 3 排牆（左牆、門、窗、右牆）
+// col 是最左邊那格是第幾欄；一排 33 格
+function house(look, col) {
+  const f = (row, dx) => [GRASS, ['house', row * 33 + col + dx]];
+  return {
+    [`tile-7-${look}-top-l`]: f(0, 0),
+    [`tile-7-${look}-top-m`]: f(0, 1),
+    [`tile-7-${look}-top-r`]: f(0, 3),
+    [`tile-7-${look}-mid-l`]: f(1, 0),
+    [`tile-7-${look}-mid-m`]: f(1, 1),
+    [`tile-7-${look}-mid-r`]: f(1, 3),
+    [`tile-2-${look}-l`]: f(2, 0),
+    [`tile-2-${look}-m`]: f(2, 2),
+    [`tile-2-${look}-r`]: f(2, 3),
+    [`tile-3-${look}`]: f(2, 1),
+  };
+}
+
 export const TEXTURES = {
   'tile-0': [GRASS], // 草地
   'tile-1': [['floor', 418]], // 道路（淺灰石板）
@@ -49,14 +67,10 @@ export const TEXTURES = {
   'tile-8': [GRASS, ['element', 201]], // 石階（好漢坡）
   'tile-9': [GRASS, ['nature', 267]], // 花
 
-  // 房子邊角：WorldScene 會看旁邊的格子，有這些圖就用，沒有就用上面的 tile-7、tile-2
-  'tile-7-top-l': [GRASS, ['house', 12]],
-  'tile-7-top-m': [GRASS, ['house', 13]],
-  'tile-7-top-r': [GRASS, ['house', 15]],
-  'tile-7-mid-l': [GRASS, ['house', 45]],
-  'tile-7-mid-r': [GRASS, ['house', 48]],
-  'tile-2-l': [GRASS, ['house', 78]],
-  'tile-2-r': [GRASS, ['house', 81]],
+  // 三種房子（maps.js 的 look）＋邊角，WorldScene 會看旁邊的格子挑圖
+  ...house('red', 12),
+  ...house('orange', 0),
+  ...house('beige', 4),
 
   ...character('player', 'boy', true),
   ...character('npc', 'girl', false),

@@ -1,6 +1,7 @@
 // 主要的走地圖場景：一格一格走（寶可夢那種），面向東西按 A 互動。
 
-import { TILE, T, SOLID, buildMap, mapStart, ELEVATORS, buildingName } from '../data/maps.js';
+import { TILE, T, SOLID, buildMap, mapStart, ELEVATORS, buildingName, findTarget } from '../data/maps.js';
+import * as minimap from '../ui/minimap.js';
 import { SIDE_QUESTS, SMALL_TALK } from '../data/quests.js';
 import { state } from '../state.js';
 import { say, dialogOpen, advanceDialog, updateHud, toast, input } from '../ui/ui.js';
@@ -28,25 +29,22 @@ export class WorldScene extends Phaser.Scene {
   }
 
   // ---------- 地圖 ----------
-  // 屋頂和牆看左右上方的格子，挑邊角圖（素材沒有邊角圖就用一般的 tile-7、tile-2）
+  // 屋頂、牆、門：看是哪種房子（look），再看左右上方的格子挑邊角圖
+  // 素材沒有這張圖就用一般的 tile-7、tile-2、tile-3
   tileKey(t, tx, ty) {
+    if (t !== T.ROOF && t !== T.WALL && t !== T.DOOR) return `tile-${t}`;
     const g = this.map.grid;
     const at = (x, y) => (g[y] ? g[y][x] : undefined);
-    let key = null;
-    if (t === T.ROOF) {
-      const row = at(tx, ty - 1) === T.ROOF ? 'mid' : 'top';
-      const left = at(tx - 1, ty) !== T.ROOF;
-      const right = at(tx + 1, ty) !== T.ROOF;
-      const col = left && !right ? 'l' : right && !left ? 'r' : 'm';
-      key = `tile-7-${row}-${col}`;
-    } else if (t === T.WALL) {
-      const isWall = (v) => v === T.WALL || v === T.DOOR;
-      const left = !isWall(at(tx - 1, ty));
-      const right = !isWall(at(tx + 1, ty));
-      if (left && !right) key = 'tile-2-l';
-      else if (right && !left) key = 'tile-2-r';
-    }
-    return key && this.textures.exists(key) ? key : `tile-${t}`;
+    const look = this.lookAt[`${tx},${ty}`] || 'red';
+    const same = (v) => (t === T.ROOF ? v === T.ROOF : v === T.WALL || v === T.DOOR);
+    const left = !same(at(tx - 1, ty));
+    const right = !same(at(tx + 1, ty));
+    const col = left && !right ? 'l' : right && !left ? 'r' : 'm';
+    let key;
+    if (t === T.ROOF) key = `tile-7-${look}-${at(tx, ty - 1) === T.ROOF ? 'mid' : 'top'}-${col}`;
+    else if (t === T.WALL) key = `tile-2-${look}-${col}`;
+    else key = `tile-3-${look}`;
+    return this.textures.exists(key) ? key : `tile-${t}`;
   }
 
   loadMap(key, x, y, dir) {
@@ -54,23 +52,30 @@ export class WorldScene extends Phaser.Scene {
     this.map = buildMap(key);
     this.layer = this.add.container(0, 0);
 
+    // 每一格屬於哪種房子（屋頂顏色不同，比較好認）
+    this.lookAt = {};
+    this.map.buildings.forEach((b) => {
+      for (let y = b.y; y < b.y + b.h; y++)
+        for (let x = b.x; x < b.x + b.w; x++) this.lookAt[`${x},${y}`] = b.look;
+    });
+
     this.map.grid.forEach((row, ty) =>
       row.forEach((t, tx) => {
         this.layer.add(this.add.image(tx * TILE, ty * TILE, this.tileKey(t, tx, ty)).setOrigin(0));
       }),
     );
 
-    // 建築名稱
+    // 建築名牌：掛在門的正上方
     this.map.buildings.forEach((b) => {
       const label = this.add
-        .text((b.x + b.w / 2) * TILE, (b.y + 1) * TILE, b.name, {
+        .text((b.x + Math.floor(b.w / 2) + 0.5) * TILE, (b.y + b.h - 1) * TILE - 3, b.name, {
           fontFamily: 'sans-serif',
           fontSize: '7px',
-          color: '#ffffff',
-          backgroundColor: '#00000088',
-          padding: { x: 2, y: 1 },
+          color: '#fffbea',
+          backgroundColor: '#3b2a20dd',
+          padding: { x: 3, y: 1 },
         })
-        .setOrigin(0.5)
+        .setOrigin(0.5, 1)
         .setResolution(6);
       this.layer.add(label);
     });
@@ -97,6 +102,9 @@ export class WorldScene extends Phaser.Scene {
 
     state.data.map = key;
     this.savePos();
+    minimap.setMap(this.map);
+    minimap.setPlayer(this.tx, this.ty);
+    this.refreshMarker();
     toast(this.map.name);
   }
 
@@ -168,6 +176,7 @@ export class WorldScene extends Phaser.Scene {
     this.moving = true;
     this.tx = nx;
     this.ty = ny;
+    minimap.setPlayer(nx, ny);
     // 走路動畫：素材有走路格（player-down-1 這種）才換，左右腳輪流
     this.stepCount = (this.stepCount || 0) + 1;
     const walkKey = `player-${dir}-${this.stepCount % 2 ? 1 : 3}`;
@@ -194,6 +203,34 @@ export class WorldScene extends Phaser.Scene {
       this.loadMap(w.to.map, w.to.x, w.to.y, this.dir);
       this.cameras.main.fadeIn(200);
     });
+  }
+
+  // 目前主線目標上方的黃色箭頭（目標在別張地圖就不顯示，小地圖會提示怎麼走）
+  refreshMarker() {
+    if (this.marker) {
+      this.tweens.killTweensOf(this.marker);
+      this.marker.destroy();
+      this.marker = null;
+    }
+    const q = state.currentMain();
+    const t = q && findTarget(q.target);
+    if (!t || t.map !== this.map.key) return;
+    // 建築指向門，NPC 指向頭上
+    const x = t.kind === 'building' ? t.x + Math.floor(t.w / 2) : t.x;
+    const y = t.kind === 'building' ? t.y + t.h - 1 : t.y;
+    this.marker = this.add
+      .text((x + 0.5) * TILE, y * TILE - 2, '▼', {
+        fontFamily: 'sans-serif',
+        fontSize: '10px',
+        color: '#f4d35e',
+        stroke: '#3b2a20',
+        strokeThickness: 3,
+      })
+      .setOrigin(0.5, 1)
+      .setResolution(6)
+      .setDepth(10);
+    if (t.kind === 'building') this.marker.y -= 11; // 讓開名牌
+    this.tweens.add({ targets: this.marker, y: this.marker.y - 4, duration: 450, yoyo: true, repeat: -1 });
   }
 
   // ---------- 互動 ----------
@@ -264,6 +301,8 @@ export class WorldScene extends Phaser.Scene {
   finishQuest(quest) {
     const badge = state.complete(quest);
     updateHud();
+    this.refreshMarker();
+    minimap.draw();
     if (quest.give) toast(`獲得道具：${quest.give}`);
     if (badge) setTimeout(() => toast(`🏅 獲得徽章：${badge}`), quest.give ? 1400 : 0);
     if (quest.finale) {

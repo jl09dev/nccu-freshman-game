@@ -41,6 +41,18 @@ h3 { margin: 14px 0 6px; font-size: 15px; text-align: left; color: #2f5d9e; }
 #top-btns { position: fixed; z-index: 5; right: 8px; top: 8px; display: flex; gap: 6px; }
 #top-btns .pixel-btn { font-size: 13px; padding: 6px 10px; }
 
+#minimap {
+  position: fixed; z-index: 5; right: 8px; top: 52px; width: min(38vw, 190px);
+  background: #000a; border: 2px solid #3b2a20; border-radius: 6px; padding: 4px; cursor: pointer;
+}
+#minimap canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; border-radius: 3px; }
+#mm-note { color: #fff; font-size: 11px; line-height: 1.4; margin-top: 3px; }
+#minimap.big {
+  z-index: 12; left: 50%; right: auto; top: 50%; transform: translate(-50%, -50%);
+  width: min(94vw, 680px); padding: 8px; background: #000d;
+}
+#minimap.big #mm-note { font-size: 14px; }
+
 #dialog {
   left: 50%; bottom: 150px; transform: translateX(-50%);
   width: min(94vw, 620px); min-height: 84px; font-size: 17px; line-height: 1.6; cursor: pointer;
@@ -75,5 +87,22 @@ h3 { margin: 14px 0 6px; font-size: 15px; text-align: left; color: #2f5d9e; }
 /* 有滑鼠的電腦就把按鈕縮小一點、變淡 */
 @media (hover: hover) and (pointer: fine) {
   #touch { opacity: .55; }
-  #dialog { bottom: 24px; }
+  #minimap {
+  position: fixed; z-index: 5; right: 8px; top: 52px; width: min(38vw, 190px);
+  background: #000a; border: 2px solid #3b2a20; border-radius: 6px; padding: 4px; cursor: pointer;
+}
+#minimap canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; border-radius: 3px; }
+#mm-note { color: #fff; font-size: 11px; line-height: 1.4; margin-top: 3px; }
+#minimap.big {
+  z-index: 12; left: 50%; right: auto; top: 50%; transform: translate(-50%, -50%);
+  width: min(94vw, 680px); padding: 8px; background: #000d;
+}
+#minimap.big #mm-note { font-size: 14px; }
+
+#dialog { bottom: 24px; }
+}
+/* 手機直式：右上角有三顆按鈕和小地圖，任務提示窄一點才不會疊在一起 */
+@media (max-width: 560px) {
+  #hud { max-width: calc(100vw - 222px); font-size: 12px; }
+  #hud-quest { font-size: 13px; }
 }

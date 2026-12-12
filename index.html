@@ -19,7 +19,7 @@
     <p class="small">你是哪個學院的新生？</p>
     <div id="college-list" class="grid"></div>
     <button id="continue-btn" class="pixel-btn ghost" hidden>繼續上次的進度</button>
-    <p class="small muted">電腦：方向鍵／WASD 移動，空白鍵互動<br>手機：下方按鈕</p>
+    <p class="small muted">電腦：方向鍵／WASD 移動，空白鍵互動，M 看地圖<br>手機：下方按鈕</p>
   </section>
 
   <!-- 左上角任務提示 -->
@@ -32,8 +32,15 @@
 
   <!-- 右上角按鈕 -->
   <div id="top-btns" hidden>
+    <button id="btn-map" class="pixel-btn">地圖</button>
     <button id="btn-log" class="pixel-btn">任務</button>
     <button id="btn-reset" class="pixel-btn ghost">重新開始</button>
+  </div>
+
+  <!-- 小地圖（點一下放大） -->
+  <div id="minimap" hidden>
+    <canvas id="mm-canvas"></canvas>
+    <div id="mm-note"></div>
   </div>
 
   <!-- 對話框 -->

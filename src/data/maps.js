@@ -20,7 +20,8 @@ export const T = {
 export const SOLID = new Set([T.WALL, T.DOOR, T.TREE, T.WATER, T.ROOF]);
 
 // ---------- 地圖定義 ----------
-// building: { id, name, x, y, w, h }，門固定在最下面一排的正中間
+// building: { id, name, short, look, x, y, w, h }，門固定在最下面一排的正中間
+//           short：小地圖上的簡稱；look：房子樣子 red（紅磚）／orange（橘瓦）／beige（米色）
 // npc:      { id, name, x, y, sprite }
 // warp:     踩到 (x,y) 就傳送到 to.map 的 (to.x, to.y)
 
@@ -40,15 +41,15 @@ const MAP_DEFS = {
     bridges: [{ x: 19, y: 8, w: 2, h: 2 }],
     stairs: [{ x: 36, y: 1, w: 2, h: 5 }], // 好漢坡（往山上）
     buildings: [
-      { id: 'commerce', name: '商學院', x: 3, y: 2, w: 7, h: 4 },
-      { id: 'comm', name: '傳播學院', x: 11, y: 2, w: 6, h: 4 },
-      { id: 'daxian', name: '達賢圖書館', x: 23, y: 2, w: 6, h: 4 },
-      { id: 'intl_down', name: '國際大樓', x: 30, y: 2, w: 5, h: 4 },
-      { id: 'admin', name: '行政大樓', x: 3, y: 13, w: 7, h: 4 },
-      { id: 'mainlib', name: '中正圖書館', x: 23, y: 13, w: 8, h: 4 },
-      { id: 'general', name: '綜合院館', x: 3, y: 19, w: 7, h: 4 },
-      { id: 'health', name: '體檢站', x: 11, y: 19, w: 5, h: 4 },
-      { id: 'zhuangjing', name: '莊敬宿舍', x: 26, y: 19, w: 8, h: 4 },
+      { id: 'commerce', name: '商學院', short: '商院', look: 'red', x: 3, y: 2, w: 7, h: 4 },
+      { id: 'comm', name: '傳播學院', short: '傳院', look: 'orange', x: 11, y: 2, w: 6, h: 4 },
+      { id: 'daxian', name: '達賢圖書館', short: '達賢', look: 'beige', x: 23, y: 2, w: 6, h: 4 },
+      { id: 'intl_down', name: '國際大樓', short: '國際', look: 'red', x: 30, y: 2, w: 5, h: 4 },
+      { id: 'admin', name: '行政大樓', short: '行政', look: 'beige', x: 3, y: 13, w: 7, h: 4 },
+      { id: 'mainlib', name: '中正圖書館', short: '總圖', look: 'red', x: 23, y: 13, w: 8, h: 4 },
+      { id: 'general', name: '綜合院館', short: '綜院', look: 'orange', x: 3, y: 19, w: 7, h: 4 },
+      { id: 'health', name: '體檢站', short: '體檢', look: 'beige', x: 11, y: 19, w: 5, h: 4 },
+      { id: 'zhuangjing', name: '莊敬宿舍', short: '莊敬', look: 'orange', x: 26, y: 19, w: 8, h: 4 },
     ],
     npcs: [
       { id: 'senior', name: '直屬學姊', x: 21, y: 26, sprite: 'npc' },
@@ -75,9 +76,9 @@ const MAP_DEFS = {
     bridges: [],
     stairs: [{ x: 14, y: 18, w: 2, h: 1 }], // 好漢坡（往山下）
     buildings: [
-      { id: 'ziqiang', name: '自強宿舍', x: 3, y: 2, w: 8, h: 5 },
-      { id: 'an9', name: '安九便利商店', x: 16, y: 4, w: 5, h: 3 },
-      { id: 'intl_up', name: '國際大樓電梯', x: 22, y: 3, w: 5, h: 4 },
+      { id: 'ziqiang', name: '自強宿舍', short: '自強', look: 'orange', x: 3, y: 2, w: 8, h: 5 },
+      { id: 'an9', name: '安九便利商店', short: '安九', look: 'beige', x: 16, y: 4, w: 5, h: 3 },
+      { id: 'intl_up', name: '國際大樓電梯', short: '電梯', look: 'red', x: 22, y: 3, w: 5, h: 4 },
     ],
     npcs: [
       { id: 'bus_stop', name: '校車站牌', x: 9, y: 9, sprite: 'sign' },
@@ -158,6 +159,21 @@ export function buildingName(id) {
     if (b) return b.name;
   }
   return id;
+}
+
+// 找任務目標（建築或 NPC）在哪張地圖、哪個位置，小地圖和目標箭頭會用到
+export function findTarget(id) {
+  for (const [map, def] of Object.entries(MAP_DEFS)) {
+    const b = def.buildings.find((bb) => bb.id === id);
+    if (b) return { map, kind: 'building', x: b.x, y: b.y, w: b.w, h: b.h, name: b.name };
+    const n = def.npcs.find((nn) => nn.id === id);
+    if (n) return { map, kind: 'npc', x: n.x, y: n.y, w: 1, h: 1, name: n.name };
+  }
+  return null;
+}
+
+export function mapName(key) {
+  return MAP_DEFS[key] ? MAP_DEFS[key].name : key;
 }
 
 export function mapStart(key) {

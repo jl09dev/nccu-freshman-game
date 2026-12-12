@@ -2,11 +2,13 @@ import { BootScene } from './scenes/BootScene.js';
 import { WorldScene } from './scenes/WorldScene.js';
 import { MinigameScene } from './scenes/MinigameScene.js';
 import { showTitle, setupTouch } from './ui/ui.js';
+import { setupMinimap } from './ui/minimap.js';
 
 setupTouch();
 
 showTitle(() => {
   ['hud', 'top-btns', 'touch'].forEach((id) => (document.getElementById(id).hidden = false));
+  setupMinimap();
   new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',

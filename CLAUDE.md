@@ -17,6 +17,7 @@
 - `src/scenes/WorldScene.js`：一格一格走、互動、任務執行
 - `src/scenes/MinigameScene.js`：小遊戲入口，目前全部是佔位版
 - `src/ui/ui.js`：DOM 介面、手機按鈕
+- `src/ui/minimap.js`：右上角小地圖（你在哪、建築簡稱、任務目標金色框）
 
 ## 已確定的設計
 - 玩家：大一新生；開頭選學院（只影響第5章去哪個學院圖書館）

@@ -49,6 +49,7 @@ python3 -m http.server 8000
 | `src/scenes/WorldScene.js` | 走路、碰撞、互動、執行任務 |
 | `src/scenes/MinigameScene.js` | **小遊戲入口**，目前全部是佔位版 |
 | `src/ui/ui.js` | DOM 介面：對話框、HUD、任務清單、toast、手機按鈕 |
+| `src/ui/minimap.js` | 右上角小地圖：你在哪、建築簡稱、任務目標金色框，點一下放大 |
 
 ### 任務怎麼跑（一定要懂）
 1. 玩家面向 NPC 或建築的門，按 A → `WorldScene.interact()`
