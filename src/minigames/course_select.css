@@ -1,0 +1,80 @@
+/* 選課小遊戲：仿舊版選課系統的配色（米色底、灰色頁籤、黃色選中按鈕） */
+.cs { min-width: 0; overflow-wrap: anywhere; color: #2b2b2b; font-size: 14px; }
+.cs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.cs-head h2 { margin: 0; font-size: 18px; }
+.cs-hint-toggle { min-height: 44px; padding: 0 12px; border: 2px solid #3b2a20; background: #fffbea; border-radius: 6px; font: inherit; }
+
+.cs-profile { margin: 8px 0; padding: 6px 10px; background: #f3f3f3; border: 1px solid #c9c9c9; font-size: 13px; line-height: 1.7; }
+.cs-goal { margin: 6px 0; padding: 6px 10px; background: #fff3c4; border-left: 4px solid #c99a1e; font-weight: bold; }
+.cs-hint { margin: 6px 0; padding: 6px 10px; background: #3b2a20; color: #fffbea; border-radius: 6px; }
+
+.cs-top { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
+.cs-top-btn {
+  min-height: 44px; padding: 0 12px; font: inherit; font-weight: bold; color: #444;
+  border: 1px solid #a8a8a8; border-radius: 8px; background: linear-gradient(#ffffff, #d9d9d9);
+}
+.cs-top-btn.on { color: #222; border-color: #c48a00; background: linear-gradient(#ffe9a6, #f3c13a); }
+
+.cs-page { background: #fff; border: 1px solid #c9c9c9; padding: 8px; }
+.cs-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 2px solid #777; margin-bottom: 8px; }
+.cs-tab {
+  min-height: 44px; padding: 0 10px; font: inherit; font-size: 13px; font-weight: bold;
+  border: 1px solid #999; border-bottom: none; background: #e4e4e4; color: #333; border-radius: 4px 4px 0 0;
+}
+.cs-tab.on { background: #fff; color: #000; box-shadow: inset 0 3px 0 #f3c13a; }
+
+.cs-note { margin: 4px 0; font-size: 13px; color: #444; }
+.cs-note.red { color: #b3261e; }
+.cs-empty { margin: 12px 0; padding: 12px; text-align: center; background: #fafafa; border: 1px dashed #bbb; }
+
+.cs-filter, .cs-quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.cs-quick { background: #fbe3d3; padding: 6px 8px; }
+.cs-filter input, .cs-filter select, .cs-quick input { min-height: 40px; font: inherit; padding: 0 6px; border: 1px solid #999; max-width: 100%; }
+.cs-filter input { flex: 1 1 160px; }
+.cs-quick label { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.cs-quick input { width: 9.5em; }
+
+.cs-save { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 8px 0; }
+.cs-save-btn {
+  min-height: 44px; padding: 0 14px; font: inherit; font-weight: bold;
+  border: 1px solid #7a7a7a; border-radius: 4px; background: linear-gradient(#fdfdfd, #cfcfcf);
+}
+.cs-dirty { color: #b3261e; font-weight: bold; font-size: 13px; }
+.cs-mini {
+  min-height: 44px; min-width: 44px; padding: 0 8px; font: inherit; font-size: 13px;
+  border: 1px solid #7a7a7a; border-radius: 4px; background: linear-gradient(#fdfdfd, #d6d6d6);
+}
+
+/* 表格：手機上可以左右滑 */
+.cs-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 6px 0; }
+.cs-table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 13px; }
+.cs-table th { background: #d7d7d7; border: 1px solid #a8a8a8; padding: 4px; text-align: left; white-space: nowrap; }
+.cs-table td { border: 1px solid #c3c3c3; padding: 4px; vertical-align: middle; }
+.cs-table tbody tr:nth-child(odd) td { background: #ececec; }
+.cs-table tbody tr:nth-child(even) td { background: #fff4d6; }
+.cs-table select { min-height: 40px; font: inherit; }
+.cs-check { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; cursor: pointer; }
+.cs-check input { width: 20px; height: 20px; }
+
+.cs-timetable { min-width: 360px; text-align: center; }
+.cs-timetable td, .cs-timetable th { text-align: center; }
+.cs-timetable tbody tr td { background: #fff; }
+.cs-timetable td.busy { background: #ffe39a !important; font-weight: bold; }
+
+.cs-kind { display: inline-block; font-size: 11px; padding: 0 5px; border-radius: 3px; color: #fff; white-space: nowrap; }
+.cs-kind.k-必 { background: #b3261e; }
+.cs-kind.k-通 { background: #2f6f9f; }
+.cs-kind.k-選 { background: #6a6a6a; }
+.cs-ok { color: #3b6d11; font-weight: bold; }
+.cs-bad { color: #b3261e; font-weight: bold; }
+
+.cs-end { margin-top: 12px; text-align: center; }
+
+/* 網頁訊息（仿 IE 的 alert 視窗） */
+.cs-dialog-back { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .35); display: flex; align-items: center; justify-content: center; padding: 12px; }
+.cs-dialog { width: min(92vw, 420px); max-height: 80vh; overflow: auto; background: #fff; border: 1px solid #6b6b6b; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+.cs-dialog-title { background: linear-gradient(#e9eef6, #c9d6ea); padding: 6px 10px; font-weight: bold; font-size: 14px; }
+.cs-dialog-body { padding: 12px 14px; font-family: ui-monospace, Menlo, Consolas, monospace, sans-serif; font-size: 14px; line-height: 1.6; }
+.cs-dialog-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 0 12px 12px; }
+
+.cs button:focus-visible, .cs-dialog button:focus-visible { outline: 3px solid #235fa4; outline-offset: 2px; }
