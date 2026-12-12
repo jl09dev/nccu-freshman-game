@@ -13,6 +13,8 @@
 - `src/data/maps.js`：地圖（用程式蓋：道路、建築、NPC、傳送點）
 - `src/data/quests.js`：主線／支線任務、對話、學院設定 ← 改劇情主要改這裡
 - `src/data/assets.js`：像素素材清單（Ninja Adventure，CC0），哪個 texture key 用素材圖的哪一格
+- `src/data/items.js`：道具的圖示和說明（背包用）；任務用 `give: '道具名'` 給
+- `tools/draw-pixel-art.py`：自己畫的像素圖（台灣藍鵲、道具圖示），用字元畫，改完執行輸出 PNG
 - `src/scenes/BootScene.js`：照 `assets.js` 把素材切成 texture；圖載入失敗時退回程式畫的暫時版本
 - `src/scenes/WorldScene.js`：一格一格走、互動、任務執行
 - `src/scenes/MinigameScene.js`：小遊戲入口，動態載入 `src/minigames/<id>.js`
@@ -25,7 +27,7 @@
 
 ## 已確定的設計
 - 玩家：大一新生；開頭選學院（只影響第5章去哪個學院圖書館）
-- 主線固定順序 5 章，支線自由（體檢、藍鵲叼走學生證→補辦）
+- 主線固定順序 5 章，支線自由（體檢；藍鵲在地圖上飛來叼走學生證→追過去玩小遊戲，贏了拿回、輸了補辦）
 - 懲罰：沒做體檢 → iNCCU 停權 → 第5章鎖住
 - 必做小遊戲：選課志願序（要接近真實系統，使用者會提供截圖）、宿舍抽籤、新生體檢
 - 獎勵：每章徽章；通關碼拿去課堂換實體小禮物

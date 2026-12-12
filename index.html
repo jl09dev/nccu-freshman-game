@@ -20,7 +20,7 @@
     <p class="small">你是哪個學院的新生？</p>
     <div id="college-list" class="grid"></div>
     <button id="continue-btn" class="pixel-btn ghost" hidden>繼續上次的進度</button>
-    <p class="small muted">電腦：方向鍵／WASD 移動，空白鍵互動，M 看地圖，F 看美食<br>手機：下方按鈕</p>
+    <p class="small muted">電腦：方向鍵／WASD 移動，空白鍵互動，M 看地圖，B 開背包，F 看美食<br>手機：下方按鈕</p>
   </section>
 
   <!-- 左上角任務提示 -->
@@ -35,6 +35,7 @@
   <div id="top-btns" hidden>
     <button id="btn-map" class="pixel-btn">地圖</button>
     <button id="btn-log" class="pixel-btn">任務</button>
+    <button id="btn-bag" class="pixel-btn" aria-label="背包">🎒</button>
     <button id="btn-reset" class="pixel-btn ghost">重新開始</button>
   </div>
 
@@ -58,6 +59,14 @@
       <button id="sound-btn" class="pixel-btn ghost">🔊 音效：開</button>
       <button id="log-close" class="pixel-btn">關閉</button>
     </div>
+  </section>
+
+  <!-- 背包 -->
+  <section id="bag" class="panel center" hidden>
+    <h2>🎒 背包</h2>
+    <div id="bag-grid"></div>
+    <p id="bag-desc"></p>
+    <button id="bag-close" class="pixel-btn">關閉</button>
   </section>
 
   <!-- 小遊戲：做好的畫在 #mg-root，還沒做的顯示 #mg-placeholder -->

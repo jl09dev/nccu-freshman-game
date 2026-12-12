@@ -73,7 +73,20 @@ h3 { margin: 14px 0 6px; font-size: 15px; text-align: left; color: #2f5d9e; }
 #toast {
   position: fixed; z-index: 20; left: 50%; top: 22%; transform: translateX(-50%);
   background: #3b2a20; color: #fffbea; padding: 8px 16px; border-radius: 6px; font-size: 15px;
+  display: flex; align-items: center; gap: 8px; max-width: 92vw;
 }
+
+/* 背包：道具圖示是 assets/items/Items.png 放大，保持像素顆粒 */
+.item-icon { display: inline-block; flex: none; background-repeat: no-repeat; image-rendering: pixelated; }
+.item-icon.unknown { display: inline-flex; align-items: center; justify-content: center; font-size: 22px; color: #7a6f5c; }
+#bag-grid { display: grid; grid-template-columns: repeat(4, 64px); gap: 8px; justify-content: center; margin: 10px 0; }
+.bag-slot {
+  width: 64px; height: 64px; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: #f3e6c4; border: 3px solid #3b2a20; border-radius: 4px; box-shadow: inset 0 0 0 2px #e2cf9e;
+}
+.bag-slot:disabled { cursor: default; opacity: .55; }
+.bag-slot.selected { background: #fff3b0; border-color: #2f5d9e; box-shadow: inset 0 0 0 2px #f4d35e; }
+#bag-desc { min-height: 66px; margin: 6px 0 12px; text-align: left; font-size: 14px; line-height: 1.6; }
 
 #touch { position: fixed; z-index: 6; left: 0; right: 0; bottom: 14px; display: flex; justify-content: space-between; align-items: center; padding: 0 18px; pointer-events: none; }
 #dpad { position: relative; width: 132px; height: 132px; pointer-events: auto; }
@@ -91,9 +104,9 @@ h3 { margin: 14px 0 6px; font-size: 15px; text-align: left; color: #2f5d9e; }
   #touch { opacity: .55; }
   #dialog { bottom: 24px; }
 }
-/* 手機直式：右上角有三顆按鈕和小地圖，任務提示窄一點才不會疊在一起 */
+/* 手機直式：右上角有四顆按鈕和小地圖，任務提示窄一點才不會疊在一起 */
 @media (max-width: 560px) {
-  #hud { max-width: calc(100vw - 222px); font-size: 12px; }
+  #hud { max-width: calc(100vw - 262px); font-size: 12px; }
   #hud-quest { font-size: 13px; }
 }
 /* 手機橫式：畫面很矮，對話框改放在方向鍵和 A 鍵中間（不會蓋住按鈕），小地圖和任務提示縮小 */

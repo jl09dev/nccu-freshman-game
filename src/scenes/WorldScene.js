@@ -2,7 +2,7 @@
 
 import { TILE, T, SOLID, buildMap, mapStart, walkable, ELEVATORS, buildingName, findTarget } from '../data/maps.js';
 import * as minimap from '../ui/minimap.js';
-import { SIDE_QUESTS, SMALL_TALK } from '../data/quests.js';
+import { SMALL_TALK, MAGPIE_STEAL } from '../data/quests.js';
 import { state } from '../state.js';
 import { say, dialogOpen, advanceDialog, updateHud, toast, input } from '../ui/ui.js';
 import { foodmapOpen } from '../ui/foodmap.js';
@@ -97,6 +97,11 @@ export class WorldScene extends Phaser.Scene {
         .setResolution(6);
       this.layer.add(label);
     });
+
+    // 藍鵲叼走學生證、還沒追回來：牠停在另一個地方（buildMap 的 npcs 是共用的，要複製一份再改）
+    if (this.magpieAway(key)) {
+      this.map.npcs = this.map.npcs.map((n) => (n.id === 'magpie' ? { ...n, ...MAGPIE_STEAL.perch } : n));
+    }
 
     // NPC
     this.npcs = this.map.npcs.map((n) => {
@@ -221,7 +226,10 @@ export class WorldScene extends Phaser.Scene {
 
   checkWarp() {
     const w = this.map.warps.find((ww) => ww.x === this.tx && ww.y === this.ty);
-    if (!w) return;
+    if (!w) {
+      this.checkMagpie();
+      return;
+    }
     play('warp');
     this.cameras.main.fadeOut(200);
     this.cameras.main.once('camerafadeoutcomplete', () => {
@@ -282,6 +290,12 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
 
+    // 藍鵲還沒搶學生證就被你走到旁邊：先搶再說
+    if (target === 'magpie' && this.magpieCanSteal()) {
+      this.magpieSteal(npc);
+      return;
+    }
+
     // 先看主線，再看支線
     const main = state.currentMain();
     if (main && main.target === target) {
@@ -316,11 +330,14 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
-  onMinigameDone() {
+  onMinigameDone(result) {
     this.busy = false;
-    const quest = this.pendingQuest;
+    const base = this.pendingQuest;
     this.pendingQuest = null;
-    if (!quest) return;
+    if (!base) return;
+    // 小遊戲贏／輸結果不同（例如藍鵲：贏了拿回學生證，輸了要補辦）
+    const o = base.outcomes && base.outcomes[result && result.success === false ? 'lose' : 'win'];
+    const quest = o ? { ...base, ...o } : base;
     if (quest.after) say(quest.after, () => this.finishQuest(quest));
     else this.finishQuest(quest);
   }
@@ -331,7 +348,7 @@ export class WorldScene extends Phaser.Scene {
     this.refreshMarker();
     minimap.draw();
     play(quest.give ? 'item' : 'quest');
-    if (quest.give) toast(`獲得道具：${quest.give}`);
+    if (quest.give) toast(`獲得道具：${quest.give}`, quest.give);
     if (badge)
       setTimeout(
         () => {
@@ -347,8 +364,112 @@ export class WorldScene extends Phaser.Scene {
         '（拿這組通關碼去課堂上換小禮物吧！）',
       ]);
     }
-    // 檢查有沒有新的支線解鎖
-    const newSide = SIDE_QUESTS.find((s) => s.unlockAfter === quest.id);
+    // 檢查有沒有新的支線解鎖（needFlag 沒打開的不算，例如學生證拿回來就不用補辦）
+    const newSide = state.activeSides().find((s) => s.unlockAfter === quest.id);
     if (newSide) setTimeout(() => toast(`★ 新支線：${newSide.title}`), 2800);
+  }
+
+  // ---------- 藍鵲搶學生證（支線 magpie） ----------
+  // 學生證已經被叼走、還沒追回來，藍鵲停在 MAGPIE_STEAL.perch
+  magpieAway(mapKey = this.map.key) {
+    return mapKey === MAGPIE_STEAL.map && !!state.data.flags.cardStolen && !state.isDone('magpie');
+  }
+
+  // 支線開了、還沒搶過、你身上有學生證
+  magpieCanSteal() {
+    return (
+      this.map.key === MAGPIE_STEAL.map &&
+      !state.data.flags.cardStolen &&
+      state.hasItem('學生證') &&
+      state.activeSides().some((q) => q.id === 'magpie')
+    );
+  }
+
+  // 每走一步檢查：離藍鵲夠近就發動
+  checkMagpie() {
+    if (this.busy || !this.magpieCanSteal()) return;
+    const m = this.npcs.find((n) => n.id === 'magpie');
+    if (!m) return;
+    if (Math.abs(m.x - this.tx) + Math.abs(m.y - this.ty) > MAGPIE_STEAL.radius) return;
+    this.magpieSteal(m);
+  }
+
+  magpieSteal(m) {
+    this.busy = true;
+    const bird = m.spr;
+    const perch = MAGPIE_STEAL.perch;
+    const cam = this.cameras.main;
+    const has = (k) => this.textures.exists(k);
+    const fly = (cfg) => new Promise((res) => this.tweens.add({ targets: bird, ...cfg, onComplete: res }));
+    const wait = (ms) => new Promise((res) => this.time.delayedCall(ms, res));
+
+    // 先存檔：動畫播到一半關掉遊戲，下次藍鵲也已經在新位置
+    state.takeItem('學生證');
+    state.data.flags.cardStolen = true;
+    state.save();
+
+    // 拍翅膀：兩張飛行圖輪流換；叼到學生證之後換成嘴裡有卡片的圖
+    let carrying = false;
+    let flap = 0;
+    const flapTimer = this.time.addEvent({
+      delay: 110,
+      loop: true,
+      callback: () => {
+        flap += 1;
+        const key = `magpie-fly-${carrying ? 'card-' : ''}${(flap % 2) + 1}`;
+        if (has(key)) bird.setTexture(key);
+      },
+    });
+    // 藍鵲本來在地圖的 container 裡（會被主角蓋住），飛的時候拿出來放到最上層
+    this.layer.remove(bird);
+    bird.addToDisplayList();
+    bird.setDepth(20);
+    // 藍鵲的圖是面向左邊，要往右飛就左右翻
+    const face = (x) => bird.setFlipX(x > bird.x);
+
+    play('magpie');
+    (async () => {
+      const px = this.tx * TILE;
+      const py = this.ty * TILE;
+      face(px);
+      await fly({ y: bird.y - 14, duration: 220, ease: 'Sine.easeOut' }); // 起飛
+      await fly({ x: px, y: py - 6, duration: 420, ease: 'Quad.easeIn' }); // 俯衝
+      cam.shake(160, 0.006);
+      play('locked');
+
+      // 學生證從你身上飛進藍鵲嘴裡
+      if (has('item-card')) {
+        const card = this.add.image(px + 8, py + 8, 'item-card').setScale(0.7).setDepth(21);
+        await new Promise((res) =>
+          this.tweens.add({ targets: card, x: bird.x + (bird.flipX ? 13 : 3), y: bird.y + 9, duration: 180, onComplete: res }),
+        );
+        card.destroy();
+      }
+      carrying = true;
+
+      // 飛走，鏡頭跟著藍鵲
+      cam.startFollow(bird, true, 0.08, 0.08);
+      await fly({ y: bird.y - 20, duration: 250, ease: 'Sine.easeOut' });
+      face(perch.x * TILE);
+      await fly({ x: perch.x * TILE, y: perch.y * TILE - 18, duration: 900, ease: 'Sine.easeInOut' });
+      await fly({ y: perch.y * TILE, duration: 220, ease: 'Quad.easeOut' }); // 降落
+      flapTimer.remove();
+      bird.setTexture('magpie-down').setDepth(0);
+      this.layer.add(bird);
+      play('magpie');
+
+      // 更新 NPC 位置（擋路、互動、小地圖都要跟著換）
+      Object.assign(m, perch);
+      this.map.npcs = this.map.npcs.map((n) => (n.id === 'magpie' ? { ...n, ...perch } : n));
+      minimap.setMap(this.map);
+      minimap.setPlayer(this.tx, this.ty);
+
+      await wait(500);
+      cam.startFollow(this.player, true, 0.2, 0.2);
+      say(MAGPIE_STEAL.lines, () => {
+        this.busy = false;
+        updateHud();
+      });
+    })();
   }
 }
