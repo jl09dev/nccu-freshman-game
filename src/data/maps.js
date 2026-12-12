@@ -96,6 +96,8 @@ const MAP_DEFS = {
     ],
     npcs: [
       { id: 'senior', name: '直屬學姊', x: 24, y: 10, sprite: 'npc' },
+      // 正門口的公車站「政大站」（指南路南側人行道），開場的第一個任務
+      { id: 'zhinan_stop', name: '公車站牌（政大站）', x: 20, y: 9, sprite: 'sign' },
       { id: 'huahua', name: '花花', x: 19, y: 22, sprite: 'dog' },
       { id: 'magpie', name: '台灣藍鵲', x: 35, y: 22, sprite: 'magpie' },
     ],
@@ -114,7 +116,7 @@ const MAP_DEFS = {
       { text: '濟賢橋', x: 27.5, y: 23.2 },
     ],
     flowers: 45,
-    start: { x: 22, y: 10, dir: 'down' },
+    start: { x: 21, y: 9, dir: 'left' }, // 剛在政大站下公車，面向站牌
   },
 
   up: {
@@ -152,6 +154,8 @@ const MAP_DEFS = {
     npcs: [
       // 校車「百年樓站」在國際大樓、傳院附近 TODO：待確認 站牌確切位置
       { id: 'bus_stop', name: '校車站牌', x: 22, y: 11, sprite: 'sign' },
+      // 室友：在自強宿舍門口旁邊
+      { id: 'roommate', name: '室友', x: 14, y: 7, sprite: 'npc' },
     ],
     warps: [
       { x: 3, y: 1, to: { map: 'down', x: 27, y: 30 } },

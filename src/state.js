@@ -28,6 +28,11 @@ function migrate(d) {
   if (d.done.includes('get_id') && !d.flags.cardStolen && !d.flags.lostCard && !d.items.includes('學生證')) {
     d.items.push('學生證');
   }
+  // 主線中間插了新任務（例如開場的搭公車）時，
+  // 舊存檔的 questIndex 會對錯任務，所以重新算：第一個還沒做的主線任務
+  const list = mainQuests(d.college);
+  const idx = list.findIndex((q) => !d.done.includes(q.id));
+  d.questIndex = idx === -1 ? list.length : idx;
 }
 
 export const state = {
@@ -114,6 +119,8 @@ export const state = {
     const cur = this.currentMain();
     if (cur && cur.id === quest.id) {
       this.data.questIndex += 1;
+      // 舊存檔補做新插進來的任務後，跳過已經做過的
+      while (this.currentMain() && this.isDone(this.currentMain().id)) this.data.questIndex += 1;
       const next = this.currentMain();
       if (!next || next.chapter !== quest.chapter) {
         badge = CHAPTERS[quest.chapter].badge;
