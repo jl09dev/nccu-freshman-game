@@ -107,7 +107,7 @@ export function run(root, done) {
     const goTab = (id, label) => (s.top !== 'reg' ? '[data-top="reg"]' : (onTab(id) ? null : `[data-tab="${id}"]`)) || label;
     if (s.phase === 'result') return ['分發完成！看看「選課清單」和「落退選清單」，再按「看結算」。', '.cs-end button'];
     if (s.top === 'must' && !s.tracked.length) {
-      return ['先看看自己有哪些必修、通識怎麼修。看完按上面的「課表查詢」去找課。', '[data-top="search"]'];
+      return ['先跟著下面的步驟查必修、查通識。查完按上面的「課表查詢」去找課。', s.guide.tab === 'quiz' ? '[data-top="search"]' : null];
     }
     if (!s.tracked.length) {
       return s.top === 'search'
@@ -493,7 +493,7 @@ export function run(root, done) {
     sim: true,
     steps: [
       `目標：${GOAL_TEXT}。`,
-      '先看「必修科目查詢」：教你怎麼查自己的必修、通識學分怎麼修，最後有小測驗。',
+      '先看「必修科目查詢」：跟著模擬的搜尋和網頁，查資管系的必修和通識規定，最後有小測驗。',
       '「課表查詢」找課，按「加入追蹤」。追蹤清單只是購物車，放進去不等於選課。',
       '「追蹤清單」勾「加入我的登記清單」，再按「儲存並執行目前設定」。',
       '「遞補&登記清單」排選課排序（01～99，不能重複），熱門課排前面，記得再儲存。',
