@@ -164,7 +164,8 @@ function play(college, i) {
 
   const d = state.data;
   if (state.currentMain()) fail(`${college.name}：主線沒有走完，卡在「${state.currentMain().title}」`);
-  if (d.badges.length !== 5) fail(`${college.name}：徽章 ${d.badges.length} 個（應該 5 個）`);
+  const wantBadges = 5 + SIDE_QUESTS.filter((q) => q.badge && d.done.includes(q.id)).length; // 5 章＋支線徽章
+  if (d.badges.length !== wantBadges) fail(`${college.name}：徽章 ${d.badges.length} 個（應該 ${wantBadges} 個）`);
   if (!triedLocked) fail(`${college.name}：沒有遇到「沒體檢被停權」的關卡`);
   const leftSides = SIDE_QUESTS.filter((q) => !d.done.includes(q.id) && (!q.needFlag || d.flags[q.needFlag]));
   if (leftSides.length) fail(`${college.name}：支線沒解鎖或沒做完：${leftSides.map((q) => q.title).join('、')}`);
@@ -220,6 +221,26 @@ if (!oldSave(['meet_senior', 'get_id', 'open_mail'], { hasStudentId: true })) fa
 else if (oldSave(['meet_senior', 'get_id', 'open_mail', 'go_up', 'magpie'], { hasStudentId: true, lostCard: true })) fail('舊存檔學生證已經被叼走，不應該補');
 else if (!state.activeSides().some((q) => q.id === 'replace_card')) fail('舊存檔被叼走後應該能補辦');
 else console.log('  ✓ 舊存檔：查過學號的補上學生證；以前被叼走的不補、可以去補辦');
+// 舊存檔：主線中間插了新任務（開場搭公車），questIndex 要重算，補做完要跳過做過的
+{
+  const b0 = errors;
+  const oldDone = ['meet_senior', 'get_id', 'open_mail', 'dorm_lottery', 'go_up', 'buy_dehumid', 'course_select'];
+  store.set('nccu-freshman-save-v1', JSON.stringify({ college: 'commerce', map: 'down', x: null, y: null, dir: 'up', questIndex: 7, done: oldDone, flags: { hasStudentId: true }, items: ['新生包', '學生證'], badges: ['報到達人', '山上居民', '選課生存者'] }));
+  state.load();
+  const firstNew = state.currentMain();
+  if (!firstNew || firstNew.id !== 'bus_ride') fail(`舊存檔應該先補做搭公車，結果是 ${firstNew && firstNew.id}`);
+  else {
+    state.complete(firstNew);
+    const second = state.currentMain();
+    if (!second || second.id !== 'fire_drill') fail(`補做搭公車後應該跳到消防演練，結果是 ${second && second.id}`);
+    else {
+      state.complete(second);
+      const third = state.currentMain();
+      if (!third || third.id !== 'register_pay') fail(`補做消防演練後應該接註冊繳費，結果是 ${third && third.id}`);
+    }
+  }
+  if (errors === b0) console.log('  ✓ 舊存檔：新插進來的任務會補做，做完跳回原本的進度');
+}
 
 console.log(errors ? `\n有 ${errors} 個問題` : '\n全部通過 ✓');
 process.exit(errors ? 1 : 0);

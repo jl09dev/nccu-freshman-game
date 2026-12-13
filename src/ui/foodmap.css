@@ -1,0 +1,49 @@
+/* 政大美食地圖（src/ui/foodmap.js） */
+#foodmap { width: min(96vw, 620px); max-height: 92vh; text-align: left; padding: 12px 14px; z-index: 13; touch-action: pan-y; }
+#foodmap h2 { text-align: center; margin: 2px 0 4px; }
+#foodmap .fm-sub { text-align: center; margin: 0 0 8px; }
+
+.fm-map { position: relative; width: 100%; aspect-ratio: 1 / 0.62; border: 3px solid #3b2a20; border-radius: 4px; overflow: hidden; background: #6aa84f; }
+#fm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+#fm-areas, #fm-pins { position: absolute; inset: 0; }
+#fm-pins { pointer-events: none; }
+
+.fm-area { position: absolute; border: 2px dashed var(--c); background: color-mix(in srgb, var(--c) 22%, transparent); border-radius: 4px; }
+.fm-area span { position: absolute; left: 4px; top: 2px; font-size: 12px; font-weight: bold; color: #fff; background: #3b2a20cc; padding: 0 5px; border-radius: 3px; white-space: nowrap; }
+.fm-area.dim { opacity: .25; }
+
+.fm-pin {
+  position: absolute; pointer-events: auto; transform: translate(-50%, -100%);
+  width: 26px; height: 30px; padding: 0 0 5px; border: none; cursor: pointer;
+  font-family: inherit; font-size: 12px; font-weight: bold; line-height: 1; color: #fff;
+  background: #c8554a; clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
+  box-shadow: inset 0 -3px 0 #8f3229;
+}
+.fm-pin.on { background: #f4d35e; color: #3b2a20; z-index: 2; animation: fm-hop .6s steps(2) infinite; }
+@keyframes fm-hop { 50% { transform: translate(-50%, -115%); } }
+
+.fm-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 0; }
+.fm-label { font-size: 13px; color: #7a6f5c; width: 34px; }
+.fm-chip { font: inherit; font-size: 13px; cursor: pointer; padding: 4px 10px; min-height: 32px; background: #fffbea; color: #3b2a20; border: 2px solid #3b2a20; border-radius: 4px; }
+.fm-chip.on { background: #2f5d9e; color: #fff; border-color: #1b3a66; }
+
+.fm-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; }
+.fm-head h3 { margin: 0; }
+#fm-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.fm-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px; border: 2px solid #e5dcc3; border-radius: 4px; margin-bottom: 6px; background: #fff; cursor: pointer; }
+.fm-item.on { border-color: #f4d35e; background: #fff6d6; }
+.fm-num { flex: none; width: 24px; height: 24px; line-height: 24px; text-align: center; font-size: 12px; font-weight: bold; color: #fff; background: #c8554a; border-radius: 4px; }
+.fm-item.on .fm-num { background: #f4d35e; color: #3b2a20; }
+.fm-meta { font-size: 13px; color: #7a6f5c; }
+.fm-note { font-size: 14px; margin-top: 2px; }
+.fm-empty { text-align: center; color: #7a6f5c; padding: 12px; }
+#foodmap .fm-close-row { text-align: center; }
+#fm-close { margin-top: 10px; min-height: 44px; }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  #foodmap { max-height: 94vh; }
+  .fm-map { aspect-ratio: 1 / 0.45; }
+}
+
+.fm-stars { color: #ba7517; letter-spacing: 1px; }
+#fm-legend { margin: 4px 0 0; }

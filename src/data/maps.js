@@ -96,8 +96,14 @@ const MAP_DEFS = {
     ],
     npcs: [
       { id: 'senior', name: '直屬學姊', x: 24, y: 10, sprite: 'npc' },
+      // 正門口的公車站「政大站」（指南路南側人行道），開場的第一個任務
+      { id: 'zhinan_stop', name: '公車站牌（政大站）', x: 20, y: 9, sprite: 'sign' },
+      // 社團博覽會攤位：四維堂北邊的草地 TODO：待確認 社博實際擺攤的地點
+      { id: 'club_booth', name: '社團攤位', x: 19, y: 14, sprite: 'npc' },
       { id: 'huahua', name: '花花', x: 19, y: 22, sprite: 'dog' },
       { id: 'magpie', name: '台灣藍鵲', x: 35, y: 22, sprite: 'magpie' },
+      // 跟室友出校園吃飯的支線（src/data/food_quest.js）：美食街招牌在指南路對面
+      { id: 'food_street', name: '美食街', x: 16, y: 5, sprite: 'sign' },
     ],
     warps: [
       { x: 27, y: 32, to: { map: 'up', x: 3, y: 3 } },
@@ -105,6 +111,7 @@ const MAP_DEFS = {
     ],
     labels: [
       { text: '景美溪', x: 2, y: 14 },
+      { text: '社團攤位', x: 19.5, y: 13.3 },
       { text: '道南橋', x: 2, y: 6.3 },
       { text: '指南路二段', x: 34, y: 8 },
       { text: '正門', x: 22.5, y: 9 },
@@ -112,9 +119,10 @@ const MAP_DEFS = {
       { text: '指南溪（醉夢溪）', x: 36, y: 24.5 },
       { text: '渡賢橋', x: 12.5, y: 23.2 },
       { text: '濟賢橋', x: 27.5, y: 23.2 },
+      { text: '美食街', x: 16.5, y: 4.3 },
     ],
     flowers: 45,
-    start: { x: 22, y: 10, dir: 'down' },
+    start: { x: 21, y: 9, dir: 'left' }, // 剛在政大站下公車，面向站牌
   },
 
   up: {
@@ -152,6 +160,13 @@ const MAP_DEFS = {
     npcs: [
       // 校車「百年樓站」在國際大樓、傳院附近 TODO：待確認 站牌確切位置
       { id: 'bus_stop', name: '校車站牌', x: 22, y: 11, sprite: 'sign' },
+      // 室友小遠：在自強宿舍門口附近走來走去（wander：離原位最多幾格），
+      // 你走到 greet 格以內，他會走過來打招呼（每次進這張地圖一次）
+      {
+        id: 'roommate', name: '室友小遠', x: 14, y: 7, sprite: 'roommate',
+        wander: 2, greet: 4,
+        greetLines: ['小遠：欸！你就是新室友吧？', '小遠：我是小遠，住同一間。有空來找我聊聊～'],
+      },
     ],
     warps: [
       { x: 3, y: 1, to: { map: 'down', x: 27, y: 30 } },

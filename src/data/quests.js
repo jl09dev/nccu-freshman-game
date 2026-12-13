@@ -10,12 +10,15 @@
 //   minigame （選填）對話完要開的小遊戲 id（見 MinigameScene.js）
 //   after    （選填）小遊戲／對話結束後再講的話
 //   give     （選填）完成後拿到的道具（圖示和說明在 items.js）
+//   badge    （選填，支線用）完成後拿到的徽章
 //   setFlag  （選填）完成後打開的旗標
 //   outcomes （選填）小遊戲贏／輸結果不同時用：{ win: {...}, lose: {...} }，
 //            裡面的 after、give、setFlag 會蓋掉上面的
 //   needFlag （支線選填）除了 unlockAfter，還要這個旗標才會出現
 //
 // ⚠️ 標了 TODO 的地方是還沒跟學校官方資料確認過的內容。
+
+import { LUNCH_SIDE_QUESTS, LUNCH_TALK } from './food_quest.js';
 
 export const COLLEGES = [
   { id: 'commerce', name: '商學院', library: '商學院圖書館（商圖）', target: 'commerce' },
@@ -38,6 +41,20 @@ export function mainQuests(college) {
   const c = COLLEGES.find((cc) => cc.id === college) || COLLEGES[0];
   return [
     // ---------- 第1章 ----------
+    {
+      // 路線資訊來自 Dcard 政大板的通勤分享文（網友整理），TODO：待確認 公車路線和時間
+      id: 'bus_ride',
+      chapter: 1,
+      title: '搭公車到政大',
+      hint: '你剛在正門口的「政大站」下車。跟旁邊的公車站牌互動，回想今天怎麼搭車來的。',
+      target: 'zhinan_stop',
+      lines: [
+        '（開學前一天，你拖著行李從台北車站出發……）',
+        '（台北到政大的公車路線好多，哪一條最穩？）',
+      ],
+      minigame: 'bus_ride',
+      after: ['（「政大站到了」——正門就在眼前！）', '（直屬學姊說會在校門口等你，去找她吧。）'],
+    },
     {
       id: 'meet_senior',
       chapter: 1,
@@ -116,6 +133,27 @@ export function mainQuests(college) {
       target: 'an9',
       lines: ['店員：克潮靈一盒，謝謝光臨～', '（大部分生活用品山上都買得到，不用從家裡搬。）'],
       give: '克潮靈',
+    },
+
+    {
+      // 消防演練：住宿組規定新住宿生一定要參加，沒到會記違規點數（點數超過上限要退宿）
+      // 點數數字出自住宿組 106 學年（2017）公告，TODO：待確認 今年的規定
+      // 逃生步驟出自政大新生入學逃生演練宣傳簡報
+      id: 'fire_drill',
+      chapter: 2,
+      title: '參加宿舍消防演練',
+      hint: '回自強宿舍，新住宿生一定要參加消防演練。',
+      target: 'ziqiang',
+      lines: [
+        '宿舍阿姨：新住宿的同學，消防演練一定要參加喔！',
+        '宿舍阿姨：沒來的話會被記違規點數，點數太多要退宿。',
+        '（嗶嗶嗶——警報響了！演練開始！）',
+      ],
+      minigame: 'fire_drill',
+      after: [
+        '宿舍阿姨：很好！記住：走安全梯、不搭電梯、往下跑、低姿勢。',
+        '宿舍阿姨：真的失火時，逃不出去就把門關緊、塞住門縫，等人來救。',
+      ],
     },
 
     // ---------- 第3章 ----------
@@ -200,6 +238,7 @@ export function mainQuests(college) {
 
 // 支線（不擋主線，有些有解鎖條件）
 export const SIDE_QUESTS = [
+  ...LUNCH_SIDE_QUESTS, // 跟室友出校園吃飯（src/data/food_quest.js）
   {
     id: 'health_check',
     title: '新生體檢',
@@ -247,6 +286,42 @@ export const SIDE_QUESTS = [
     lines: ['承辦人員：學生證遺失要補辦對吧？填好表單就可以了。', '（拿到新的學生證！）'],
     give: '學生證',
   },
+  {
+    // 宿舍規定整理自第三方網站（uptogo）的政大宿舍介紹，TODO：待確認 住宿組最新規定
+    id: 'dorm_life',
+    title: '室友的宿舍生存問答',
+    hint: '自強宿舍外面的室友有話想跟你說。',
+    unlockAfter: 'go_up',
+    target: 'roommate',
+    lines: [
+      '小遠：我大二，去年就住這裡了。我們同一間，以後請多指教～',
+      '小遠：宿舍有很多規定，新生常常踩雷。來考考你！',
+    ],
+    minigame: 'dorm_life',
+    after: ['小遠：不錯嘛！這張冷氣卡給你，房間冷氣要插卡才能開。', '小遠：卡裡的錢用完要再儲值喔。'],
+    give: '冷氣卡',
+    outcomes: {
+      lose: {
+        after: ['小遠：沒關係，這些規定我貼在門上了，慢慢記。', '小遠：冷氣卡還是先給你，房間冷氣要插卡才能開。'],
+      },
+    },
+  },
+  {
+    // 政大有約 380 個社團（中央社 2023 報導）。攤位上的社團是虛構的，不是真的社團名單。
+    // 小遊戲由 Codex 製作（PR #24）。TODO：待確認 社團博覽會（社博）的日期和地點
+    id: 'club_fair',
+    title: '社團博覽會',
+    hint: '四維堂前面在擺社團攤位，去逛逛吧！',
+    unlockAfter: 'register_pay',
+    target: 'club_booth',
+    lines: [
+      '社團學長：同學！要不要來看看社團～',
+      '社團學長：政大有快 380 個社團。先逛逛看介紹，最多可以加入三個！',
+    ],
+    minigame: 'club_fair',
+    after: ['社團學長：歡迎加入！社課時間記在行事曆上，第一次社課見～'],
+    setFlag: 'joinedClub',
+  },
 ];
 
 // 藍鵲搶學生證：在 map 這張地圖、離藍鵲 radius 格以內（走路格數）就會發生
@@ -264,10 +339,17 @@ export const MAGPIE_STEAL = {
 
 // 沒有任務時的閒聊
 export const SMALL_TALK = {
+  ...LUNCH_TALK,
   senior: ['學姊：有不懂的就問，不用怕被說伸手牌！'],
   huahua: ['花花：汪！', '（政大的校狗，很親人，還會自己搭電梯。）'],
   magpie: ['嘎！', '（繁殖季不要在附近逗留比較好。）'],
-  bus_stop: ['【校車站】早上 9 點是尖峰，下雨天隊伍會超長。'],
+  bus_stop: [
+    '【校車站】早上 9 點是尖峰，下雨天隊伍會超長。',
+    '（校園公車一次 2 元，只給政大學生、教職員和校友搭。颱風停班時會停駛。）',
+  ],
+  zhinan_stop: ['【政大站】往台北車站可以搭 236、295 直達；深夜回來也常搭這兩班。', '（網友提醒：棕11 會繞山路，趕時間別搭。）'],
+  club_booth: ['社團學長：社團博覽會只有這幾天，想加入的話動作要快！'],
+  roommate: ['小遠：寢室不能煮東西，快煮壺、電磁爐都不行喔。', '小遠：消防演練一定要去，不然會被記點！'],
   admin: ['（行政大樓。教務處在 4 樓。）'],
   mainlib: ['（中正圖書館，B1 24 小時開放。）'],
   daxian: ['（達賢圖書館，新又漂亮。）'],

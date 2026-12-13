@@ -3,6 +3,7 @@ import { WorldScene } from './scenes/WorldScene.js';
 import { MinigameScene } from './scenes/MinigameScene.js';
 import { showTitle, setupTouch } from './ui/ui.js';
 import { setupMinimap } from './ui/minimap.js';
+import { setupFoodmap } from './ui/foodmap.js';
 import { unlockOnFirstInput } from './ui/sound.js';
 
 setupTouch();
@@ -11,6 +12,7 @@ unlockOnFirstInput();
 showTitle(() => {
   ['hud', 'top-btns', 'touch'].forEach((id) => (document.getElementById(id).hidden = false));
   setupMinimap();
+  setupFoodmap();
   new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
