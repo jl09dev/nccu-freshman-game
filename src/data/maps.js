@@ -39,24 +39,25 @@ export const SOLID = new Set([T.WALL, T.DOOR, T.TREE, T.WATER, T.ROOF]);
 const MAP_DEFS = {
   down: {
     name: '山下校區',
-    w: 46,
+    w: 62,
     h: 34,
     water: [
       { x: 1, y: 1, w: 3, h: 32 }, // 景美溪（西邊，南北向）
-      { x: 4, y: 24, w: 41, h: 2 }, // 指南溪（醉夢溪），沿南邊往西流進景美溪
+      { x: 4, y: 24, w: 57, h: 2 }, // 指南溪（醉夢溪），沿南邊往西流進景美溪
       { x: 37, y: 2, w: 2, h: 3 }, // 達賢圖書館旁的水池
     ],
-    asphalt: [{ x: 4, y: 7, w: 41, h: 2 }], // 指南路二段
+    asphalt: [{ x: 4, y: 7, w: 57, h: 2 }], // 指南路二段
     roads: [
-      { x: 4, y: 6, w: 41, h: 1 }, // 指南路北側人行道
-      { x: 4, y: 9, w: 41, h: 1 }, // 指南路南側人行道
+      { x: 4, y: 6, w: 57, h: 1 }, // 指南路北側人行道
+      { x: 4, y: 9, w: 57, h: 1 }, // 指南路南側人行道
       { x: 22, y: 9, w: 2, h: 6 }, // 正門進來
-      { x: 4, y: 15, w: 41, h: 2 }, // 四維道（東西向，中間的大紅磚道）
-      { x: 4, y: 21, w: 37, h: 1 }, // 南邊步道（往渡賢橋、濟賢橋）
+      { x: 4, y: 15, w: 57, h: 2 }, // 四維道（東西向，中間的大紅磚道）
+      { x: 4, y: 21, w: 57, h: 1 }, // 南邊步道（往渡賢橋、濟賢橋）
       { x: 12, y: 22, w: 2, h: 2 }, // 往渡賢橋
       { x: 27, y: 22, w: 2, h: 2 }, // 往濟賢橋
       { x: 12, y: 26, w: 2, h: 4 }, // 過渡賢橋
       { x: 5, y: 30, w: 9, h: 1 }, // 國際大樓電梯前
+      { x: 14, y: 30, w: 8, h: 1 }, // 體育館前（從渡賢橋過來）
     ],
     bridges: [
       { x: 1, y: 7, w: 3, h: 2 }, // 道南橋（指南路跨過景美溪）
@@ -72,25 +73,38 @@ const MAP_DEFS = {
       { x: 4, y: 22, w: 7, h: 2 },
       { x: 15, y: 22, w: 4, h: 2 },
       { x: 31, y: 22, w: 3, h: 2 },
-      { x: 37, y: 22, w: 8, h: 2 },
-      { x: 15, y: 26, w: 10, h: 3 },
-      { x: 31, y: 26, w: 14, h: 6 },
-      { x: 15, y: 30, w: 10, h: 3 },
+      { x: 37, y: 22, w: 24, h: 2 },
+      { x: 22, y: 26, w: 3, h: 4 }, // 體育館東邊
+      { x: 31, y: 26, w: 30, h: 6 },
+      { x: 14, y: 31, w: 11, h: 2 },
+      { x: 46, y: 1, w: 15, h: 4 }, // 指南路北邊、達賢再過去的山坡
     ],
     buildings: [
-      // 指南路北邊
+      // 指南路北邊（大仁樓、大勇樓其實在指南路南邊靠景美溪那一角，遊戲裡空間不夠，放到對面）
+      { id: 'daren', name: '大仁樓', short: '大仁', look: 'beige', x: 8, y: 2, w: 6, h: 4 }, // TODO：待確認 位置是簡化擺的
+      { id: 'dayong', name: '大勇樓', short: '大勇', look: 'beige', x: 18, y: 2, w: 5, h: 4 }, // TODO：待確認 位置是簡化擺的
       { id: 'health', name: '體檢站', short: '體檢', look: 'beige', x: 25, y: 2, w: 5, h: 4 }, // 健康中心旁，TODO：待確認 新生體檢實際地點
       { id: 'zhuangjing_n', name: '莊敬四～八舍', short: '莊敬', look: 'orange', x: 31, y: 2, w: 5, h: 4 },
       { id: 'daxian', name: '達賢圖書館', short: '達賢', look: 'beige', x: 39, y: 2, w: 6, h: 4 }, // 指南校區
-      // 指南路和四維道之間
-      { id: 'journalism', name: '新聞館', short: '新聞', look: 'red', x: 9, y: 10, w: 6, h: 4 },
-      { id: 'commerce', name: '商學院', short: '商院', look: 'red', x: 26, y: 10, w: 7, h: 4 },
-      { id: 'zhuangjing', name: '莊敬宿舍', short: '莊敬', look: 'orange', x: 36, y: 10, w: 8, h: 4 },
+      // 指南路和四維道之間（由西到東：新聞館、資訊大樓｜正門｜研究大樓、商學院、逸仙樓、莊敬宿舍）
+      { id: 'journalism', name: '新聞館', short: '新聞', look: 'red', x: 5, y: 10, w: 6, h: 4 },
+      { id: 'information', name: '資訊大樓', short: '資訊', look: 'beige', x: 12, y: 10, w: 7, h: 4 },
+      { id: 'research', name: '研究大樓', short: '研究', look: 'beige', x: 25, y: 10, w: 5, h: 4 },
+      { id: 'commerce', name: '商學院', short: '商院', look: 'red', x: 31, y: 10, w: 7, h: 4 },
+      { id: 'yixian', name: '逸仙樓', short: '逸仙', look: 'beige', x: 39, y: 10, w: 6, h: 4 },
+      { id: 'zhuangjing', name: '莊敬宿舍', short: '莊敬', look: 'orange', x: 47, y: 10, w: 8, h: 4 },
       // 四維道南邊
       { id: 'general', name: '綜合院館', short: '綜院', look: 'orange', x: 5, y: 17, w: 6, h: 4 },
       { id: 'admin', name: '行政大樓', short: '行政', look: 'beige', x: 13, y: 17, w: 6, h: 4 },
       { id: 'siwei', name: '四維堂', short: '四維', look: 'orange', x: 20, y: 17, w: 5, h: 4 },
       { id: 'mainlib', name: '中正圖書館', short: '總圖', look: 'red', x: 26, y: 17, w: 8, h: 4 },
+      // 果夫樓、志希樓其實在四維道北邊、正門進來那一帶，遊戲裡放在總圖東邊 TODO：待確認
+      { id: 'guofu', name: '果夫樓', short: '果夫', look: 'beige', x: 35, y: 17, w: 6, h: 4 },
+      { id: 'zhixi', name: '志希樓', short: '志希', look: 'beige', x: 42, y: 17, w: 6, h: 4 },
+      // 社會科學資料中心（天放樓）：四維道東段南邊，李園附近
+      { id: 'social_data', name: '社資中心', short: '社資', look: 'beige', x: 50, y: 17, w: 7, h: 4 },
+      // 體育館：其實在田徑場西邊、渡賢橋北邊，遊戲裡放在渡賢橋過去的南岸 TODO：待確認
+      { id: 'gym', name: '體育館', short: '體育', look: 'beige', x: 15, y: 26, w: 7, h: 4 },
       // 指南溪南邊、山腳：國際大樓電梯的山下入口（其實國際大樓在山上）TODO：待確認 電梯入口位置
       { id: 'intl_down', name: '國際大樓', short: '電梯', look: 'red', x: 5, y: 26, w: 5, h: 4 },
     ],
@@ -111,41 +125,41 @@ const MAP_DEFS = {
     ],
     labels: [
       { text: '景美溪', x: 2, y: 14 },
-      { text: '社團攤位', x: 19.5, y: 13.3 },
+      { text: '社團攤位', x: 19.5, y: 13.6 },
       { text: '道南橋', x: 2, y: 6.3 },
       { text: '指南路二段', x: 34, y: 8 },
       { text: '正門', x: 22.5, y: 9 },
       { text: '四維道', x: 10, y: 15.5 },
-      { text: '指南溪（醉夢溪）', x: 36, y: 24.5 },
+      { text: '指南溪（醉夢溪）', x: 44, y: 24.5 },
       { text: '渡賢橋', x: 12.5, y: 23.2 },
       { text: '濟賢橋', x: 27.5, y: 23.2 },
       { text: '美食街', x: 16.5, y: 4.3 },
     ],
-    flowers: 45,
+    flowers: 60,
     start: { x: 21, y: 9, dir: 'left' }, // 剛在政大站下公車，面向站牌
   },
 
   up: {
     name: '山上宿舍區',
-    w: 34,
+    w: 44,
     h: 24,
     water: [],
-    asphalt: [{ x: 1, y: 8, w: 32, h: 2 }], // 環山道（校車走這條）
+    asphalt: [{ x: 1, y: 8, w: 42, h: 2 }], // 環山道（校車走這條）
     roads: [
-      { x: 1, y: 6, w: 32, h: 1 }, // 好漢坡上來的步道
-      { x: 1, y: 10, w: 32, h: 1 }, // 環山道南側人行道
+      { x: 1, y: 6, w: 42, h: 1 }, // 好漢坡上來的步道
+      { x: 1, y: 10, w: 42, h: 1 }, // 環山道南側人行道
       { x: 16, y: 10, w: 1, h: 10 }, // 往自強十舍、人文廣場
-      { x: 17, y: 16, w: 16, h: 1 }, // 國際大樓、藝文中心前
+      { x: 17, y: 16, w: 26, h: 1 }, // 國際大樓、藝文中心、道藩樓前
       { x: 3, y: 16, w: 13, h: 4 }, // 人文廣場（自強十舍圍起來的廣場）
     ],
     bridges: [],
     stairs: [{ x: 3, y: 1, w: 2, h: 5 }], // 好漢坡（往山下）
     trees: [
-      { x: 1, y: 21, w: 32, h: 2 },
+      { x: 1, y: 21, w: 42, h: 2 },
       { x: 6, y: 1, w: 1, h: 4 },
       { x: 18, y: 2, w: 2, h: 3 },
       { x: 30, y: 2, w: 3, h: 4 },
-      { x: 18, y: 18, w: 14, h: 2 },
+      { x: 18, y: 18, w: 24, h: 2 },
       { x: 1, y: 12, w: 1, h: 4 },
     ],
     buildings: [
@@ -156,6 +170,9 @@ const MAP_DEFS = {
       { id: 'an9', name: '安九便利商店', short: '安九', look: 'beige', x: 10, y: 12, w: 5, h: 4 },
       { id: 'intl_up', name: '國際大樓電梯', short: '電梯', look: 'red', x: 18, y: 12, w: 6, h: 4 },
       { id: 'arts', name: '藝文中心', short: '藝文', look: 'beige', x: 26, y: 12, w: 6, h: 4 },
+      // 季陶樓、道藩樓：山上的教學大樓，確切位置還沒對照山上校區地圖 TODO：待確認
+      { id: 'jitao', name: '季陶樓', short: '季陶', look: 'orange', x: 34, y: 2, w: 8, h: 4 },
+      { id: 'daofan', name: '道藩樓', short: '道藩', look: 'beige', x: 34, y: 12, w: 7, h: 4 },
     ],
     npcs: [
       // 校車「百年樓站」在國際大樓、傳院附近 TODO：待確認 站牌確切位置
@@ -176,7 +193,7 @@ const MAP_DEFS = {
       { text: '環山道', x: 12, y: 9 },
       { text: '人文廣場', x: 9, y: 18 },
     ],
-    flowers: 30,
+    flowers: 40,
     start: { x: 4, y: 6, dir: 'down' },
   },
 };

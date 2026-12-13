@@ -4,7 +4,7 @@
 // 某張素材載入失敗時，那些 key 會退回下面用程式畫的暫時版本，遊戲不會壞掉。
 
 import { TILE, T } from '../data/maps.js';
-import { SHEETS, TEXTURES } from '../data/assets.js';
+import { SHEETS, TEXTURES, BUILDING_SPRITES } from '../data/assets.js';
 
 const TILE_COLORS = {
   [T.GRASS]: { base: 0x7cc576, dot: 0x6ab364 },
@@ -38,6 +38,8 @@ export class BootScene extends Phaser.Scene {
         frameHeight: s.h || TILE,
       });
     });
+    // 整棟建築的圖（texture key：bld-<建築 id>）；載入失敗就照舊用拼的房子
+    BUILDING_SPRITES.forEach((id) => this.load.image(`bld-${id}`, `assets/buildings/${id}.png`));
   }
 
   create() {
