@@ -1,12 +1,24 @@
 import { el, button, howToPlay, showResult, loadCss } from './_common.js';
 
+// 一句話摘要取自下方 REVIEWS 的學長姐心得（網友分享，僅供參考）。
 const DORMS = [
-  { id: '自九', name: '自強九舍', note: '獨立書桌床，但在山上、潮濕' },
-  // TODO：待確認莊一、莊九、自十、自五～八的實際優缺點，再更新說明。
-  { id: '莊一', name: '莊敬一舍', note: '優點與缺點待確認' },
-  { id: '莊九', name: '莊敬九舍', note: '優點與缺點待確認' },
-  { id: '自十', name: '自強十舍', note: '優點與缺點待確認' },
-  { id: '自五～八', name: '自強五～八舍', note: '優點與缺點待確認' },
+  { id: '自九', name: '自強九舍', note: '上床下桌、離安九近；在山上，潮濕、隔音差' },
+  { id: '莊一', name: '莊敬一舍', note: '離山下教室近、設備較新；宿費較貴、櫃子小' },
+  { id: '莊九', name: '莊敬九舍', note: '電梯好等、櫃子多；上下舖互相影響、部分房間採光暗' },
+  { id: '自十', name: '自強十舍', note: '有電梯和獨立廁所；在山上，警鈴常誤響、蟲多' },
+  // TODO：還沒有自五～八的學長姐心得
+  { id: '自五～八', name: '自強五～八舍', note: '還沒有學長姐心得' },
+];
+
+const REVIEWS = [
+  ['自九', '上床下桌有自己的空間，抽屜多，離安九近，也有自習室。',
+    '山上用餐不便，早八得早起，錯過末班校車要走上山。上鋪樓梯陡，開衣櫃聲音大；房間潮濕要放除濕劑，隔音差、蟲多，衛浴也較舊。'],
+  ['莊一（階梯式）', '有自己的空間，床較大，階梯式上鋪比較安全，木頭家具聲音小。離山下教室近，有販賣機和自習室，大窗戶採光好，洗衣機與衛浴較新。',
+    '宿費較貴，衣櫃較小，其他櫃子也小又淺。熱水不太穩，浴室容易積水，交誼廳晚上常客滿。'],
+  ['莊九', '電梯幾乎不用等，每層都有交誼廳，舍內有販賣機。寢室外有傘架和鞋櫃，房內櫃子多又深。',
+    '上下舖翻身會互相影響，衣櫃開關聲大，桌子較小。有些樓層窗小、採光偏暗，靠幼兒園那側較吵，電梯偶爾有異味。'],
+  ['自十', '有電梯和獨立廁所，床在下舖。靠近通往國際大樓的樓梯，去後山全聯也方便。',
+    '上下山花時間，山上用餐選擇少，錯過末班車得爬山。警鈴常誤響，廁所抽風扇會傳來菸味；面山坡的房間飛蟲多，交誼廳常有人亂丟廚餘，隔音也較差。'],
 ];
 
 export function run(root, done) {
@@ -22,6 +34,22 @@ export function run(root, done) {
     stopped = true;
     clearTimeout(timer);
     root.classList.remove('dorm-lottery');
+  }
+
+  function showReviews() {
+    const picker = el('div', { class: 'dorm-review-picker', role: 'group', 'aria-label': '選擇宿舍心得' });
+    const card = el('article', { class: 'dorm-card', 'aria-live': 'polite' });
+    function select(index) {
+      const [name, pros, cons] = REVIEWS[index];
+      card.replaceChildren(el('h3', {}, name), el('h4', {}, '優點'), el('p', {}, pros),
+        el('h4', {}, '缺點'), el('p', {}, cons));
+      Array.from(picker.children).forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)));
+    }
+    REVIEWS.forEach(([name], index) => picker.append(button(name, () => select(index), { ghost: true })));
+    select(0);
+    root.replaceChildren(el('h2', {}, '學長姐怎麼說'), picker, card,
+      button('去填志願', () => { render(); root.querySelector('.dorm-options button').focus(); }),
+      el('p', { class: 'mg-center' }, '網友分享，僅供參考'));
   }
 
   function render(focusLabel) {
@@ -124,6 +152,6 @@ export function run(root, done) {
       '送出後看 3 秒抽籤動畫。本劇情固定入住自強；莊敬第一志願額滿時會改分發。',
       '結果可再玩一次；按「回到校園」才完成任務。',
     ],
-  }, render);
+  }, showReviews);
   return cleanup;
 }
