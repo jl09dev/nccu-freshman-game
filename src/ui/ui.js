@@ -47,6 +47,7 @@ export function dialogOpen() {
 export function say(lines, onDone) {
   dialogQueue = [...lines];
   dialogDone = onDone || null;
+  buildingInfo(null); // 對話框跟建築介紹在同一個位置
   $('dialog').hidden = false;
   nextLine();
 }
@@ -193,6 +194,19 @@ export function toggleBag(force) {
 
 // ---------- 徽章提示 ----------
 // item：拿到道具時傳道具名稱，會在文字前面加圖示
+// 建築介紹卡：傳 null 收起來
+export function buildingInfo(name, text) {
+  const box = $('bld-info');
+  if (!box) return;
+  if (!name) {
+    box.hidden = true;
+    return;
+  }
+  $('bld-info-name').textContent = name;
+  $('bld-info-text').textContent = text;
+  box.hidden = false;
+}
+
 export function toast(text, item) {
   const t = $('toast');
   t.textContent = text;

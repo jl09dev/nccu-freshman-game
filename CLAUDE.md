@@ -12,6 +12,8 @@
 ## 檔案
 - `src/data/maps.js`：地圖（用程式蓋：道路、建築、NPC、傳送點）
 - `assets/buildings/<建築 id>.png`：整棟政大建築的像素圖（Codex 畫，圖大小＝maps.js 的 w×h 格），清單在 `assets.js` 的 `BUILDING_SPRITES`；`buildings-preview.html` 可以一次看全部
+- `src/data/building_info.js`：每棟建築的介紹（走到門口附近會跳出來，附資料來源）← 改介紹改這裡
+- `src/data/building_footprints.js`：建築圖哪幾格擋路（透明邊可以走），自動產生：換了建築圖要跑 `python tools/building-footprints.py`
 - `src/data/quests.js`：主線／支線任務、對話、學院設定 ← 改劇情主要改這裡
 - `src/data/assets.js`：像素素材清單（Ninja Adventure，CC0），哪個 texture key 用素材圖的哪一格
 - `src/data/items.js`：道具的圖示和說明（背包用）；任務用 `give: '道具名'` 給

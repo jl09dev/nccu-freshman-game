@@ -1,6 +1,8 @@
 // 地圖資料：用程式「蓋」地圖，不用手畫一大堆字元。
 // 之後換成 Tiled 做的地圖時，只要讓 buildMap() 回傳同樣格式就好。
 
+import { FOOTPRINTS } from './building_footprints.js';
+
 export const TILE = 16;
 
 export const T = {
@@ -251,6 +253,15 @@ export function buildMap(key) {
     const dy = b.y + b.h - 1;
     grid[dy][dx] = T.DOOR;
     doors[`${dx},${dy}`] = b.id;
+    // 有整棟圖的建築：圖的透明邊看起來是草地，就讓它真的是草地、走得過去
+    const fp = FOOTPRINTS[b.id];
+    if (fp && fp.length === b.h && fp[0].length === b.w) {
+      fp.forEach((row, ry) =>
+        [...row].forEach((c, rx) => {
+          if (c === '.') grid[b.y + ry][b.x + rx] = T.GRASS;
+        }),
+      );
+    }
   });
 
   // 隨機點綴花
