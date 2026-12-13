@@ -209,7 +209,8 @@ state.newGame('commerce');
 if (!store.has('nccu-freshman-save-v1')) fail('存檔 key 不是 nccu-freshman-save-v1');
 // 舊版地圖存的位置，在新地圖上變成房子裡 → WorldScene 會叫 walkable() 檢查，站不住就回起點
 const admin = findTarget('admin');
-if (walkable(MAPS.down, admin.x, admin.y)) fail('建築屋頂竟然站得住，舊存檔檢查會失效');
+// 建築圖的透明邊（例如左上角）可以走，所以檢查建築正中間那一格
+if (walkable(MAPS.down, admin.x + Math.floor(admin.w / 2), admin.y + 1)) fail('建築屋頂竟然站得住，舊存檔檢查會失效');
 else console.log('  ✓ 存檔 key 沒變；站在房子裡的舊位置會被判定站不住、送回起點');
 // 舊存檔：以前學生證不是道具，查過學號的要補進背包；已經被叼走（lostCard）的不補
 const oldSave = (done, flags) => {
@@ -240,6 +241,22 @@ else console.log('  ✓ 舊存檔：查過學號的補上學生證；以前被�
     }
   }
   if (errors === b0) console.log('  ✓ 舊存檔：新插進來的任務會補做，做完跳回原本的進度');
+}
+
+console.log('【建築圖和介紹】');
+{
+  const { BUILDING_INFO } = await import(new URL('src/data/building_info.js', root));
+  const { FOOTPRINTS } = await import(new URL('src/data/building_footprints.js', root));
+  const b0 = errors;
+  for (const [key, m] of Object.entries(MAPS)) {
+    for (const b of m.buildings) {
+      if (!BUILDING_INFO[b.id] || !BUILDING_INFO[b.id].text) fail(`${b.name}（${b.id}）沒有介紹`);
+      const fp = FOOTPRINTS[b.id];
+      if (fp && (fp.length !== b.h || fp.some((r) => r.length !== b.w))) fail(`${b.name} 的建築圖格數跟地圖不一樣，要重跑 tools/building-footprints.py`);
+      if (!SOLID.has(m.grid[b.y + b.h - 1][b.x + Math.floor(b.w / 2)])) fail(`${b.name} 的門站得上去`);
+    }
+  }
+  if (errors === b0) console.log('  ✓ 每棟建築都有介紹；建築圖的透明邊可以走，門還是擋著');
 }
 
 console.log(errors ? `\n有 ${errors} 個問題` : '\n全部通過 ✓');

@@ -4,7 +4,8 @@ import { TILE, T, SOLID, buildMap, mapStart, walkable, ELEVATORS, buildingName, 
 import * as minimap from '../ui/minimap.js';
 import { SMALL_TALK, MAGPIE_STEAL } from '../data/quests.js';
 import { state } from '../state.js';
-import { say, dialogOpen, advanceDialog, updateHud, toast, input } from '../ui/ui.js';
+import { say, dialogOpen, advanceDialog, updateHud, toast, input, buildingInfo } from '../ui/ui.js';
+import { BUILDING_INFO } from '../data/building_info.js';
 import { foodmapOpen } from '../ui/foodmap.js';
 import { play } from '../ui/sound.js';
 
@@ -151,6 +152,22 @@ export class WorldScene extends Phaser.Scene {
     minimap.setPlayer(this.tx, this.ty);
     this.refreshMarker();
     toast(this.map.name);
+    this.checkBuildingInfo();
+  }
+
+  // 走到建築門口附近（門前那格 INFO_RANGE 步以內），畫面下方跳出這棟樓的介紹；走開就收起來
+  checkBuildingInfo() {
+    const INFO_RANGE = 2;
+    let best = null;
+    this.map.buildings.forEach((b) => {
+      if (!BUILDING_INFO[b.id]) return;
+      const fx = b.x + Math.floor(b.w / 2);
+      const fy = b.y + b.h; // 門前那一格
+      const d = Math.abs(fx - this.tx) + Math.abs(fy - this.ty);
+      if (d <= INFO_RANGE && (!best || d < best.d)) best = { b, d };
+    });
+    if (best && !dialogOpen()) buildingInfo(best.b.name, BUILDING_INFO[best.b.id].text);
+    else buildingInfo(null);
   }
 
   zoomForScreen() {
@@ -237,6 +254,7 @@ export class WorldScene extends Phaser.Scene {
         this.savePos();
         this.checkWarp();
         this.checkGreet();
+        this.checkBuildingInfo();
       },
     });
   }
@@ -447,7 +465,8 @@ export class WorldScene extends Phaser.Scene {
     }
 
     const name = npc ? npc.name : buildingName(target);
-    say(SMALL_TALK[target] || [`（${name}）`]);
+    const info = !npc && BUILDING_INFO[target];
+    say(SMALL_TALK[target] || (info ? [`【${name}】${info.text}`] : [`（${name}）`]));
   }
 
   runQuest(quest) {
