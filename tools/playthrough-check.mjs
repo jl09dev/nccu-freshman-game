@@ -230,8 +230,13 @@ else console.log('  ✓ 舊存檔：查過學號的補上學生證；以前被�
   if (!firstNew || firstNew.id !== 'bus_ride') fail(`舊存檔應該先補做搭公車，結果是 ${firstNew && firstNew.id}`);
   else {
     state.complete(firstNew);
-    const next = state.currentMain();
-    if (!next || next.id !== 'register_pay') fail(`補做搭公車後應該跳回註冊繳費，結果是 ${next && next.id}`);
+    const second = state.currentMain();
+    if (!second || second.id !== 'fire_drill') fail(`補做搭公車後應該跳到消防演練，結果是 ${second && second.id}`);
+    else {
+      state.complete(second);
+      const third = state.currentMain();
+      if (!third || third.id !== 'register_pay') fail(`補做消防演練後應該接註冊繳費，結果是 ${third && third.id}`);
+    }
   }
   if (errors === b0) console.log('  ✓ 舊存檔：新插進來的任務會補做，做完跳回原本的進度');
 }

@@ -98,6 +98,8 @@ const MAP_DEFS = {
       { id: 'senior', name: '直屬學姊', x: 24, y: 10, sprite: 'npc' },
       // 正門口的公車站「政大站」（指南路南側人行道），開場的第一個任務
       { id: 'zhinan_stop', name: '公車站牌（政大站）', x: 20, y: 9, sprite: 'sign' },
+      // 社團博覽會攤位：四維堂北邊的草地 TODO：待確認 社博實際擺攤的地點
+      { id: 'club_booth', name: '社團攤位', x: 19, y: 14, sprite: 'npc' },
       { id: 'huahua', name: '花花', x: 19, y: 22, sprite: 'dog' },
       { id: 'magpie', name: '台灣藍鵲', x: 35, y: 22, sprite: 'magpie' },
     ],
@@ -107,6 +109,7 @@ const MAP_DEFS = {
     ],
     labels: [
       { text: '景美溪', x: 2, y: 14 },
+      { text: '社團攤位', x: 19.5, y: 13.3 },
       { text: '道南橋', x: 2, y: 6.3 },
       { text: '指南路二段', x: 34, y: 8 },
       { text: '正門', x: 22.5, y: 9 },
