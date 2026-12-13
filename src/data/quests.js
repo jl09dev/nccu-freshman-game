@@ -329,7 +329,7 @@ export const SIDE_QUESTS = [
 export const MAGPIE_STEAL = {
   map: 'down',
   radius: 3,
-  perch: { x: 42, y: 19 },
+  perch: { x: 58, y: 19 },
   lines: [
     '嘎——！！',
     '（台灣藍鵲俯衝下來，一口叼走了你的學生證！）',

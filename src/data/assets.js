@@ -24,6 +24,16 @@ export const SHEETS = {
   items: { file: 'assets/items/Items.png' }, // 道具（本專案自己畫的，CC0）：順序見 src/data/items.js
 };
 
+// 校園建築整棟的像素圖（Codex 依政大照片原創，透明背景，見 assets/buildings/README.md）
+// 圖的大小剛好是 maps.js 那棟建築的 w × h 格；檔名＝建築 id。
+// 不在這個清單裡的建築（安九、山上電梯口）照舊用 TilesetHouse 拼的房子。
+export const BUILDING_SPRITES = [
+  'health', 'zhuangjing_n', 'daxian', 'journalism', 'commerce', 'zhuangjing', 'general', 'admin', 'siwei',
+  'mainlib', 'intl_down', 'ziqiang', 'comm', 'zi10', 'arts',
+  'daren', 'dayong', 'information', 'research', 'yixian', 'guofu', 'zhixi', 'social_data', 'gym',
+  'jitao', 'daofan',
+];
+
 // 草地放在最底層，有透明邊的圖（樹叢、花、房子邊角）才不會露出黑底
 const GRASS = ['field', 36];
 

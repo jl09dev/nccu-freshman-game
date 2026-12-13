@@ -56,17 +56,30 @@ export class WorldScene extends Phaser.Scene {
     this.layer = this.add.container(0, 0);
 
     // 每一格屬於哪種房子（屋頂顏色不同，比較好認）
+    // 有整棟建築圖（bld-<id>）的，底下先鋪草地，再把整張圖蓋上去（圖有透明邊）
     this.lookAt = {};
+    const underSprite = new Set();
     this.map.buildings.forEach((b) => {
+      const hasSprite = this.textures.exists(`bld-${b.id}`);
       for (let y = b.y; y < b.y + b.h; y++)
-        for (let x = b.x; x < b.x + b.w; x++) this.lookAt[`${x},${y}`] = b.look;
+        for (let x = b.x; x < b.x + b.w; x++) {
+          this.lookAt[`${x},${y}`] = b.look;
+          if (hasSprite) underSprite.add(`${x},${y}`);
+        }
     });
 
     this.map.grid.forEach((row, ty) =>
       row.forEach((t, tx) => {
-        this.layer.add(this.add.image(tx * TILE, ty * TILE, this.tileKey(t, tx, ty)).setOrigin(0));
+        const key = underSprite.has(`${tx},${ty}`) ? `tile-${T.GRASS}` : this.tileKey(t, tx, ty);
+        this.layer.add(this.add.image(tx * TILE, ty * TILE, key).setOrigin(0));
       }),
     );
+
+    // 整棟建築圖：左上角對齊建築的格子（碰撞、門的位置還是照 maps.js 的格子）
+    this.map.buildings.forEach((b) => {
+      if (!this.textures.exists(`bld-${b.id}`)) return;
+      this.layer.add(this.add.image(b.x * TILE, b.y * TILE, `bld-${b.id}`).setOrigin(0));
+    });
 
     // 地名（溪、路、橋）：直接寫在地上，淡淡的
     (this.map.labels || []).forEach((l) => {
