@@ -202,6 +202,24 @@ ITEMS = [
         '................',
         '................',
     ],
+    [  # 4 冷氣卡（宿舍冷氣插卡用，淺藍卡片：左邊雪花、下面磁條）
+        '................',
+        '................',
+        '................',
+        '.oooooooooooooo.',
+        '.oBBBBBBBBBBBBo.',
+        '.oBwBwBBBBBBBBo.',
+        '.oBBwBBBGGGGGBo.',
+        '.oBwBwBBBBBBBBo.',
+        '.oBBBBBBGGGBBBo.',
+        '.oBBBBBBBBBBBBo.',
+        '.okkkkkkkkkkkko.',
+        '.oBBBBBBBBBBBBo.',
+        '.oooooooooooooo.',
+        '................',
+        '................',
+        '................',
+    ],
 ]
 
 

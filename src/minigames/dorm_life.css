@@ -1,0 +1,15 @@
+.dl-progress { text-align: center; font-size: 14px; color: #5a4632; margin: 4px 0 8px; }
+.dl-card {
+  max-width: 420px; min-height: 150px; margin: 0 auto 14px; padding: 16px 18px; box-sizing: border-box;
+  background: #fffbea; border: 3px solid #3b2a20; border-radius: 10px; box-shadow: 4px 4px 0 #3b2a20;
+  display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 18px;
+}
+.dl-card p { margin: 6px 0; }
+.dl-card.flipped { animation: dl-flip 0.35s ease-out; font-size: 15px; }
+.dl-card.right { background: #e7f5dc; }
+.dl-card.wrong { background: #fbe1de; }
+.dl-answer { font-size: 20px; font-weight: bold; }
+.dl-tag { align-self: center; font-size: 13px; background: #3b2a20; color: #fffbea; border-radius: 4px; padding: 1px 10px; }
+@keyframes dl-flip { from { transform: rotateY(90deg); } to { transform: rotateY(0); } }
+.dl-buttons { display: flex; gap: 12px; justify-content: center; }
+.dl-buttons .mg-btn { flex: 1; max-width: 200px; min-height: 56px; font-size: 18px; }

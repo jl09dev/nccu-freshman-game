@@ -1,0 +1,54 @@
+.cf-stalls {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cf-fair .cf-stalls button {
+  position: relative;
+  padding: 16px 4px 6px;
+  border-radius: 3px;
+  min-height: 72px;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.cf-stalls button::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 9px;
+  background: repeating-linear-gradient(90deg, #24745e 0 10px, #e2eac5 10px 20px);
+  border-bottom: 2px solid #305545;
+}
+
+.cf-stalls button:nth-child(even)::before {
+  background: repeating-linear-gradient(90deg, #ab5239 0 10px, #ffe6bd 10px 20px);
+}
+
+.cf-stalls small {
+  display: block;
+  color: #624c37;
+}
+
+.cf-stalls [aria-current] {
+  outline: 3px solid #28745d;
+  outline-offset: 1px;
+}
+
+.cf-details {
+  margin-top: 14px;
+  background: #fffbea;
+  padding: 10px 12px;
+  border-left: 4px solid #28745d;
+}
+
+.cf-details h3, .cf-details p, .cf-fair h2 {
+  margin: 0 0 8px;
+}
+
+@media (max-width: 580px) {
+  .cf-stalls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

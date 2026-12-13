@@ -1,0 +1,33 @@
+.bus-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.bus-head h2 { margin: 4px 0; }
+.bus-round { background: #3b2a20; color: #fffbea; border-radius: 4px; padding: 1px 8px; font-size: 13px; }
+.bus-ticket { background: #fffbea; border: 2px dashed #b9a77f; border-radius: 6px; padding: 8px 12px; margin: 6px 0 10px; }
+.bus-note { color: #7a5b3a; font-size: 14px; }
+.bus-options { display: grid; gap: 8px; }
+.bus-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+  min-height: 56px; padding: 8px 12px; border: 3px solid #3b2a20; border-radius: 6px;
+  background: #fff; font: inherit; cursor: pointer;
+}
+.bus-card:hover, .bus-card:focus-visible { background: #f4d35e; }
+.bus-card:active { transform: translateY(2px); }
+.bus-card-name { font-weight: bold; font-size: 16px; }
+.bus-card-desc { font-size: 14px; color: #5a4632; }
+.bus-clock {
+  margin: 8px auto; width: 120px; text-align: center; font-size: 30px; font-weight: bold;
+  font-family: monospace; background: #1d1a2a; color: #7cf29a; border-radius: 6px; padding: 4px 0;
+}
+.bus-track { position: relative; height: 70px; margin: 14px 4px 6px; border-bottom: 6px solid #6b6b74; }
+.bus-track::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -4px; border-bottom: 2px dashed #fff;
+}
+.bus-stop { position: absolute; top: 0; font-size: 13px; background: #3b2a20; color: #fffbea; border-radius: 4px; padding: 0 6px; }
+.bus-stop.start { left: 0; }
+.bus-stop.end { right: 0; background: #2e7d32; }
+.bus-icon { position: absolute; left: 0; bottom: 0; font-size: 28px; line-height: 1; transform: scaleX(-1); }
+.bus-outcome { border: 3px solid #3b2a20; border-radius: 8px; padding: 10px 14px; margin: 8px 0 12px; background: #fff; }
+.bus-outcome.best { background: #e7f5dc; }
+.bus-outcome.ok { background: #fff6d6; }
+.bus-outcome.bad { background: #fbe1de; }
+.bus-outcome-label { font-weight: bold; font-size: 18px; }
+.bus-best { font-size: 14px; color: #5a4632; }
