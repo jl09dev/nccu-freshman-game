@@ -28,16 +28,26 @@
 .health-check .hc-ruler { grid-row: 1; grid-column: 1; display: flex; gap: 4px; height: 170px; }
 .health-check .hc-ticks { display: flex; flex-direction: column; justify-content: space-between; font: 11px/1 monospace; color: #6b5a45; text-align: right; }
 .health-check .hc-pole { position: relative; width: 70px; height: 100%; background: linear-gradient(90deg, #c9c3b4 0 10px, transparent 10px); }
-.health-check .hc-headbar { position: absolute; left: 0; width: 46px; height: 6px; background: #3b2a20; transition: top 1.5s ease-out; }
-.health-check .hc-person { position: absolute; bottom: 0; left: 14px; width: 26px; display: flex; flex-direction: column; align-items: center; opacity: 0; transition: opacity .3s; }
+.health-check .hc-headbar { position: absolute; left: 0; width: 46px; height: 6px; background: #3b2a20; transform: translateY(-100%); transition: top 1.5s ease-out; }
+.health-check .hc-person { position: absolute; bottom: 0; left: 14px; width: 26px; display: flex; flex-direction: column; align-items: center; transform: translate(76px, 10px); }
 .health-check .hc-person .hc-head { width: 16px; height: 16px; background: #f2c79a; border: 2px solid #3b2a20; border-top-width: 5px; border-top-color: #2a1d16; flex: none; }
 .health-check .hc-person .hc-body { width: 24px; flex: 3; background: #2f5fa0; border: 2px solid #3b2a20; }
 .health-check .hc-person .hc-legs { width: 18px; flex: 3; background: linear-gradient(90deg, #4a4a58 0 7px, transparent 7px 11px, #4a4a58 11px); }
-.health-check .hc-height.on .hc-person { opacity: 1; }
+.health-check .hc-height.on .hc-person {
+  transform: none;
+  animation: hc-step-on .8s ease-out;
+}
+@keyframes hc-step-on {
+  0% { transform: translate(76px, 10px); }
+  30% { transform: translate(54px, 3px); }
+  55% { transform: translate(32px, 8px); }
+  80% { transform: translate(12px, -3px); }
+  100% { transform: none; }
+}
 .health-check .hc-platform { grid-row: 2; grid-column: 1; width: 110px; height: 10px; background: #80613e; border: 2px solid #3b2a20; }
 .health-check .hc-shoes { grid-row: 3; grid-column: 1; width: 30px; height: 8px; background: linear-gradient(90deg, #8a3b2e 0 12px, transparent 12px 18px, #8a3b2e 18px); visibility: hidden; }
 .health-check .hc-height.on .hc-shoes { visibility: visible; }
-.health-check .hc-height .hc-display { grid-row: 1; grid-column: 2; align-self: start; justify-self: start; }
+.health-check .hc-height .hc-display { grid-row: 2 / 4; grid-column: 2; align-self: center; justify-self: start; min-width: 0; padding: 4px; }
 
 /* 視力表 */
 .health-check .hc-eyes { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: center; }
@@ -98,9 +108,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .health-check .hc-headbar, .health-check .hc-arm .hc-hand { transition: none; }
-  .health-check .hc-bp.pumping .hc-cuff { animation: none; }
+  .health-check .hc-bp.pumping .hc-cuff, .health-check .hc-height.on .hc-person { animation: none; }
 }
 @media (max-width: 480px) {
   .health-check .hc-arm { width: 160px; }
+  .health-check .hc-chart { min-width: 0; max-width: 100%; padding-inline: 2px; }
+  .health-check .hc-es { gap: 4px; }
   .health-check .hc-dirpad { grid-template-columns: repeat(3, 56px); }
 }
