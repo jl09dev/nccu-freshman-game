@@ -16,8 +16,8 @@ const MINIGAMES = {
   },
   register: { title: '註冊繳費', plan: '簡化示意版：確認繳費單 → 選繳費方式 → 完成註冊。' },
   health_check: { title: '新生體檢', plan: '在體檢站之間走動，照順序完成身高體重、視力、抽血。' },
-  wifi: { title: '設定校園 wifi', plan: '簡化示意版：找到手機的 Wi-Fi 位址 → 填進 iNCCU 無線網卡設定。' },
-  magpie: { title: '躲藍鵲', plan: '藍鵲從天上俯衝，左右閃避，撐過 15 秒（失敗就被叼走學生證）。' },
+  wifi: { title: '設定校園 wifi', plan: '照真的 iNCCU 畫面：手機 Wi-Fi 位址 → 個人設定 → 無線網卡位址設定（nccu-wifi 免登入）→ 啟用 eduroam。' },
+  magpie: { title: '躲藍鵲', plan: '藍鵲從天上俯衝，左右閃避，撐過 15 秒就能拿回學生證（失敗要去補辦）。' },
 };
 
 export class MinigameScene extends Phaser.Scene {
