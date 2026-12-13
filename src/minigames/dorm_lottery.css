@@ -16,3 +16,16 @@
 .dorm-lottery .dorm-drawing { margin: 32px auto; width: 90px; padding: 24px 0; text-align: center; font-size: 36px; color: #fffbea; background: #80613e; border: 4px solid #3b2a20; animation: dorm-shake .3s ease-in-out infinite alternate; }
 @keyframes dorm-shake { from { transform: rotate(-10deg) translateY(0); } to { transform: rotate(10deg) translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .dorm-lottery .dorm-drawing { animation: none; } }
+
+.dorm-review-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.dorm-review-picker button[aria-pressed="true"] {
+  background: #365745;
+  color: white;
+}
+.dorm-review-picker + article { margin-bottom: 12px; }
+.dorm-review-picker + article :is(h3, h4) { margin: 4px 0; }
