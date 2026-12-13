@@ -22,6 +22,7 @@
 - `src/ui/minimap.js`：右上角小地圖（你在哪、建築簡稱、任務目標金色框）
 - `src/ui/foodmap.js`／`foodmap.css`：政大美食地圖（任務清單裡的按鈕或按 F 打開）
 - `src/data/food.js`：美食地圖的店家和區域 ← 加店家改這裡
+- `src/data/food_quest.js`＋`src/minigames/eat_out.js`：支線「跟室友出校園吃飯」（小遠出條件、挑一間店、到美食街會合）
 - `src/ui/sound.js`：音效，Web Audio 現場合成（開關存在 `nccu-freshman-sound`，跟存檔分開）
 - `tools/playthrough-check.mjs`：整合測試，`node tools/playthrough-check.mjs`，改地圖或任務後要跑
 

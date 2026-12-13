@@ -164,7 +164,8 @@ function play(college, i) {
 
   const d = state.data;
   if (state.currentMain()) fail(`${college.name}：主線沒有走完，卡在「${state.currentMain().title}」`);
-  if (d.badges.length !== 5) fail(`${college.name}：徽章 ${d.badges.length} 個（應該 5 個）`);
+  const wantBadges = 5 + SIDE_QUESTS.filter((q) => q.badge && d.done.includes(q.id)).length; // 5 章＋支線徽章
+  if (d.badges.length !== wantBadges) fail(`${college.name}：徽章 ${d.badges.length} 個（應該 ${wantBadges} 個）`);
   if (!triedLocked) fail(`${college.name}：沒有遇到「沒體檢被停權」的關卡`);
   const leftSides = SIDE_QUESTS.filter((q) => !d.done.includes(q.id) && (!q.needFlag || d.flags[q.needFlag]));
   if (leftSides.length) fail(`${college.name}：支線沒解鎖或沒做完：${leftSides.map((q) => q.title).join('、')}`);

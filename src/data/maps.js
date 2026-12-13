@@ -102,6 +102,8 @@ const MAP_DEFS = {
       { id: 'club_booth', name: '社團攤位', x: 19, y: 14, sprite: 'npc' },
       { id: 'huahua', name: '花花', x: 19, y: 22, sprite: 'dog' },
       { id: 'magpie', name: '台灣藍鵲', x: 35, y: 22, sprite: 'magpie' },
+      // 跟室友出校園吃飯的支線（src/data/food_quest.js）：美食街招牌在指南路對面
+      { id: 'food_street', name: '美食街', x: 16, y: 5, sprite: 'sign' },
     ],
     warps: [
       { x: 27, y: 32, to: { map: 'up', x: 3, y: 3 } },
@@ -117,6 +119,7 @@ const MAP_DEFS = {
       { text: '指南溪（醉夢溪）', x: 36, y: 24.5 },
       { text: '渡賢橋', x: 12.5, y: 23.2 },
       { text: '濟賢橋', x: 27.5, y: 23.2 },
+      { text: '美食街', x: 16.5, y: 4.3 },
     ],
     flowers: 45,
     start: { x: 21, y: 9, dir: 'left' }, // 剛在政大站下公車，面向站牌

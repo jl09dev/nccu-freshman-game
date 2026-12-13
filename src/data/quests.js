@@ -10,12 +10,15 @@
 //   minigame （選填）對話完要開的小遊戲 id（見 MinigameScene.js）
 //   after    （選填）小遊戲／對話結束後再講的話
 //   give     （選填）完成後拿到的道具（圖示和說明在 items.js）
+//   badge    （選填，支線用）完成後拿到的徽章
 //   setFlag  （選填）完成後打開的旗標
 //   outcomes （選填）小遊戲贏／輸結果不同時用：{ win: {...}, lose: {...} }，
 //            裡面的 after、give、setFlag 會蓋掉上面的
 //   needFlag （支線選填）除了 unlockAfter，還要這個旗標才會出現
 //
 // ⚠️ 標了 TODO 的地方是還沒跟學校官方資料確認過的內容。
+
+import { LUNCH_SIDE_QUESTS, LUNCH_TALK } from './food_quest.js';
 
 export const COLLEGES = [
   { id: 'commerce', name: '商學院', library: '商學院圖書館（商圖）', target: 'commerce' },
@@ -235,6 +238,7 @@ export function mainQuests(college) {
 
 // 支線（不擋主線，有些有解鎖條件）
 export const SIDE_QUESTS = [
+  ...LUNCH_SIDE_QUESTS, // 跟室友出校園吃飯（src/data/food_quest.js）
   {
     id: 'health_check',
     title: '新生體檢',
@@ -335,6 +339,7 @@ export const MAGPIE_STEAL = {
 
 // 沒有任務時的閒聊
 export const SMALL_TALK = {
+  ...LUNCH_TALK,
   senior: ['學姊：有不懂的就問，不用怕被說伸手牌！'],
   huahua: ['花花：汪！', '（政大的校狗，很親人，還會自己搭電梯。）'],
   magpie: ['嘎！', '（繁殖季不要在附近逗留比較好。）'],

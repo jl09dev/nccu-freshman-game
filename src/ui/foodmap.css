@@ -44,3 +44,6 @@
   #foodmap { max-height: 94vh; }
   .fm-map { aspect-ratio: 1 / 0.45; }
 }
+
+.fm-stars { color: #ba7517; letter-spacing: 1px; }
+#fm-legend { margin: 4px 0 0; }

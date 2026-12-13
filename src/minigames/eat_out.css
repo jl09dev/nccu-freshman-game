@@ -1,0 +1,9 @@
+/* 跟室友出校園吃飯（src/minigames/eat_out.js） */
+.eat-out .eo-bubble { background: #fff; border: 3px solid #3b2a20; border-radius: 8px; padding: 8px 12px; margin: 6px 0 10px; font-size: 16px; }
+.eat-out .eo-chips { gap: 6px; }
+.eat-out .eo-chip { font: inherit; font-size: 13px; min-height: 36px; padding: 4px 10px; cursor: pointer; background: #fffbea; color: #3b2a20; border: 2px solid #3b2a20; border-radius: 4px; }
+.eat-out .eo-chip.on { background: #2f5d9e; color: #fff; border-color: #1b3a66; }
+.eat-out .eo-list { list-style: none; padding: 0; margin: 6px 0 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
+.eat-out .eo-shop { width: 100%; min-height: 56px; text-align: left; font: inherit; cursor: pointer; background: #fff; border: 2px solid #e5dcc3; border-radius: 6px; padding: 6px 10px; display: flex; flex-direction: column; gap: 2px; color: #222; }
+.eat-out .eo-shop:hover, .eat-out .eo-shop:focus-visible { border-color: #2f5d9e; }
+.eat-out .eo-meta { font-size: 12px; color: #7a6f5c; }

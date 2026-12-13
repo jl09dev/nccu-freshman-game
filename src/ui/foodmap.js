@@ -2,7 +2,7 @@
 // 上面是示意地圖＋編號圖釘，下面是店家清單，可以照區域、類型篩選。
 // 資料在 src/data/food.js；這個檔案只管畫面。
 
-import { FOODS, AREAS } from '../data/food.js';
+import { FOODS, AREAS, PRICE_NOTE } from '../data/food.js';
 import { play } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -123,7 +123,9 @@ function render() {
     return `<li class="fm-item${i === picked ? ' on' : ''}" data-i="${i}">
       <span class="fm-num">${i + 1}</span>
       <div><b>${esc(f.name)}</b>
-        <div class="fm-meta">${esc(a ? a.name : `⚠ 區域「${f.area}」不存在`)}｜${esc(f.type)}｜${esc(f.price)}</div>
+        <div class="fm-meta">${esc(a ? a.name : `⚠ 區域「${f.area}」不存在`)}｜${esc(f.type)}｜價位 ${esc(f.price)}${
+          f.stars ? `｜<span class="fm-stars" title="學長姐評分">${'★'.repeat(f.stars)}</span>` : ''
+        }</div>
         ${f.note ? `<div class="fm-note">${esc(f.note)}</div>` : ''}
       </div></li>`;
   }).join('');
@@ -132,6 +134,7 @@ function render() {
     .querySelectorAll('.fm-item')
     .forEach((li) => (li.onclick = () => pick(Number(li.dataset.i), false)));
   $('fm-count').textContent = `${FOODS.filter(shown).length} 間`;
+  $('fm-legend').textContent = `${PRICE_NOTE}；★ 是學長姐的評分`;
 }
 
 // 點圖釘 → 清單捲到那一間；點清單 → 圖釘亮起來
@@ -145,7 +148,7 @@ function pick(i, fromPin) {
 }
 
 // ---------- 底圖（像素風示意圖，不照比例） ----------
-// 跟遊戲地圖一樣：西邊景美溪、北邊指南路、中間山下校區、南邊醉夢溪、再往南是山上
+// 店家都在指南路北邊那一排，所以北邊畫大：上面是店家街區，中間是指南路，下面是政大校園
 function drawBackground() {
   const cv = $('fm-canvas');
   const W = 50;
@@ -157,20 +160,18 @@ function drawBackground() {
     g.fillStyle = color;
     g.fillRect(x, y, w, h);
   };
-  fill('#6aa84f', 0, 0, W, H); // 草地
-  for (let i = 0; i < 60; i += 1) fill('#5e9a45', (i * 37) % W, (i * 23) % H, 1, 1); // 草地雜點
-  fill('#6fd0e8', 0, 0, 4, H); // 景美溪
-  fill('#5c5f67', 4, 12, W - 4, 3); // 指南路
-  for (let x = 5; x < W; x += 3) fill('#f4f4f4', x, 13, 1, 1); // 中間虛線
-  fill('#d27058', 4, 11, W - 4, 1); // 北側人行道
-  fill('#d27058', 4, 15, W - 4, 1); // 南側人行道
-  fill('#e89a4a', 0, 12, 4, 3); // 道南橋
-  fill('#d27058', 24, 16, 2, 9); // 正門進來
-  fill('#d27058', 4, 24, W - 4, 2); // 四維道
-  fill('#6fd0e8', 4, 34, W - 4, 2); // 醉夢溪
-  fill('#e89a4a', 14, 34, 2, 2); // 渡賢橋
-  fill('#e89a4a', 30, 34, 2, 2); // 濟賢橋
-  fill('#9aa39a', 30, 36, 2, 3); // 好漢坡
-  fill('#3d7a35', 4, 36, 10, 4); // 山腳樹林
-  fill('#3d7a35', 36, 36, 14, 4);
+  fill('#a9a089', 0, 0, W, 28); // 店家街區（人行道、騎樓）
+  for (let x = 0; x < W; x += 4) fill('#cdb27a', x, 26, 3, 2); // 一排店面
+  for (let x = 1; x < W; x += 4) fill('#c8554a', x, 26, 1, 1); // 招牌
+  fill('#9c9479', 23, 0, 2, 26); // 巷子（119 巷、萬壽路一帶）
+  fill('#d27058', 0, 28, W, 1); // 北側人行道
+  fill('#5c5f67', 0, 29, W, 3); // 指南路二段
+  for (let x = 1; x < W; x += 3) fill('#f4f4f4', x, 30, 1, 1); // 中間虛線
+  fill('#d27058', 0, 32, W, 1); // 南側人行道
+  fill('#6aa84f', 0, 33, W, H - 33); // 校園草地
+  for (let i = 0; i < 40; i += 1) fill('#5e9a45', (i * 37) % W, 33 + ((i * 23) % (H - 33)), 1, 1);
+  fill('#d27058', 23, 33, 2, 9); // 正門進來的紅磚道（示意）
+  fill('#d27058', 0, 42, W, 2); // 四維道
+  fill('#3d7a35', 2, 35, 8, 5); // 樹叢
+  fill('#3d7a35', 34, 46, 12, 4);
 }

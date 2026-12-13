@@ -116,6 +116,11 @@ export const state = {
     if (quest.setFlag) this.data.flags[quest.setFlag] = true;
 
     let badge = null;
+    // 支線自己的徽章（例如跟室友吃飯的「政大吃貨」）
+    if (quest.badge && !this.data.badges.includes(quest.badge)) {
+      this.data.badges.push(quest.badge);
+      badge = quest.badge;
+    }
     const cur = this.currentMain();
     if (cur && cur.id === quest.id) {
       this.data.questIndex += 1;
