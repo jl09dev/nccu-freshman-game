@@ -167,25 +167,34 @@ export function run(root, done) {
     );
     person.style.height = `${(height / 200) * 100}%`;
 
-    stage('身高體重站', machine, '請先脫鞋，再站上量測台。', button('脫鞋站上去', stepOn));
+    stage('身高體重站', machine, '請脫鞋，準備站上量測台。', button('站上去', stepOn));
 
     function stepOn() {
       if (!alive()) return;
+      interaction.querySelector('.hc-actions').replaceChildren();
+      const instruction = interaction.querySelector('.hc-nurse');
+      instruction.textContent = '護理師：請站上台子，站直看前方。';
       machine.classList.add('on');
-      stage('身高體重站', machine, '腳跟靠緊柱子，背打直、眼睛平視前方。',
-        button('站直、看前方', measure),
-        button('低頭滑手機', () => hint(interaction, '護理師：同學，量身高要頭擺正喔！'), { ghost: true }));
+      // 先走上台子，再降頭板，最後才讀取秤上的數字。
+      every((walkTimer) => {
+        stopTimer(walkTimer);
+        instruction.textContent = '護理師：頭板下降中，請保持不動。';
+        bar.style.top = headTop(height);
+        every((barTimer) => {
+          stopTimer(barTimer);
+          instruction.textContent = '護理師：量測中，請稍候。';
+          readScale();
+        }, reducedMotion() ? 1 : 1500);
+      }, reducedMotion() ? 1 : 800);
     }
-    function measure() {
-      if (!alive()) return;
-      stage('身高體重站', machine, '頭板降下來囉，不要動……');
-      bar.style.top = headTop(height);
+    function readScale() {
       countTo(wText, 0, weight, 1500, 1);
       countTo(hText, 200, height, 1500, 1, () => {
         if (!alive()) return;
         results.push(`身高體重：示意數值 ${height.toFixed(1)} cm、${weight.toFixed(1)} kg`);
-        stage('身高體重站', machine, `量好了！螢幕顯示 ${height.toFixed(1)} 公分、${weight.toFixed(1)} 公斤（遊戲隨機數字）。`,
-          button('下來穿鞋，蓋章', finishStation));
+        interaction.querySelector('.hc-nurse').textContent =
+          `護理師：量好了！螢幕顯示 ${height.toFixed(1)} 公分、${weight.toFixed(1)} 公斤（遊戲隨機數字）。`;
+        interaction.querySelector('.hc-actions').append(button('下來穿鞋，蓋章', finishStation));
       });
     }
   }
@@ -197,7 +206,6 @@ export function run(root, done) {
     const decoys = EYE_ROWS.map(() => Array.from({ length: 4 }, () => pick(Object.keys(DIRS))));
     let eyeIndex = 0;
     let row = 0;
-    let missed = false;
     let target = 0;
 
     const chart = el('div', { class: 'hc-chart', 'aria-hidden': 'true' });
@@ -227,7 +235,7 @@ export function run(root, done) {
         button(`遮住${eye.cover}`, () => {
           if (!alive()) return;
           face.classList.add(eye.cover === '左眼' ? 'cover-l' : 'cover-r');
-          row = 0; missed = false; newTarget(); ask();
+          row = 0; newTarget(); ask();
         }),
         button(`遮住${eye.name}`, () => hint(interaction, `護理師：現在要測${eye.name}，所以要遮另一隻眼睛喔。`), { ghost: true }));
     }
@@ -245,7 +253,7 @@ export function run(root, done) {
         button('看不清楚', () => answer(null), { ghost: true }));
       setKeys((event) => {
         const d = KEY_DIRS[event.key];
-        if (!d || !alive()) return;
+        if (!d || event.repeat || !alive()) return;
         event.preventDefault();
         answer(d);
       });
@@ -254,19 +262,11 @@ export function run(root, done) {
     function answer(dir) {
       if (!alive()) return;
       if (dir === decoys[row][target]) {
-        missed = false;
         if (row + 1 < EYE_ROWS.length) { row += 1; newTarget(); ask(); return; }
         endEye(EYE_ROWS[row].value);
         return;
       }
-      if (!missed && dir) {
-        // 第一次答錯：同一排換一個 E，再給一次機會
-        missed = true;
-        newTarget();
-        ask();
-        hint(interaction, '護理師：嗯？我換一個，再看一次。');
-        return;
-      }
+      // 答錯或看不清楚：記最後一行答對的值（第一行就看不到記「0.1 以下」）
       endEye(row === 0 ? '0.1 以下' : EYE_ROWS[row - 1].value);
     }
 
@@ -277,7 +277,7 @@ export function run(root, done) {
       eyeIndex += 1;
       drawChart(false);
       if (eyeIndex < eyes.length) {
-        stage('視力站', scene, `${eye.name}看得到 ${value} 那排。換另一隻眼睛！`,
+        stage('視力站', scene, `${eye.name}看得到 ${value} 那一行（示意值）。換另一隻眼睛！`,
           button('換眼睛', () => { if (alive()) startEye(); }));
         return;
       }
@@ -455,7 +455,7 @@ export function run(root, done) {
     steps: [
       '依序完成身高體重、視力、血壓、抽血四站，體檢單會逐站打勾。',
       '身高體重：脫鞋站上量測台、站直，看頭板降下來量身高。',
-      '視力：遮住一隻眼睛，回答護理師指的 E 字開口方向（電腦可按方向鍵），兩眼都要測。',
+      '視力：每隻眼睛從最大的 E 開始，答對就看下一行，答錯或看不清楚就停，記下最後答對那一行的示意值。',
       '血壓：坐好把手臂伸進壓脈帶，量的時候不要動。抽血：照護理師說的做，最後用棉花壓住 3 秒。',
       '畫面上的數字都是遊戲隨機產生，不需要輸入任何真實資料。四站完成才能按「回到校園」。',
     ],
