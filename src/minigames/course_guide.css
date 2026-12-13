@@ -1,0 +1,105 @@
+/* 選課教學（course_guide.js）：模擬搜尋 → 查必修、查通識、小測驗 */
+.cg-lead { margin: 0 0 8px; font-weight: bold; color: #3b2a20; }
+.cg-h { margin: 12px 0 6px; font-size: 15px; border-left: 4px solid #2f6f9f; padding-left: 6px; }
+.cg-steps { margin: 4px 0 8px; padding-left: 1.4em; line-height: 1.7; }
+.cg-box { margin: 8px 0; padding: 8px 10px; background: #eef5fb; border: 1px solid #b7cfe3; border-radius: 6px; line-height: 1.7; }
+.cg-box ul, .cg-box ol { margin: 4px 0; padding-left: 1.4em; }
+.cg-table { min-width: 0; }
+.cg-small { color: #666; font-size: 12px; }
+.cs-table.cg-table tbody tr.cg-now td { background: #ffe3dd; font-weight: bold; }
+.cs-table.cg-table tbody tr.cg-now td:first-child { box-shadow: inset 3px 0 0 #b3261e; }
+.cs-table.cg-table tbody tr.cg-over td { background: #fff1c2; }
+.cs-table.cg-table tbody tr.cg-short td { background: #ffe3dd; }
+.cg-next { margin-top: 10px; text-align: right; }
+
+.cg-qz { margin: 10px 0; padding: 8px; border: 1px solid #c9c9c9; border-radius: 6px; background: #fafafa; }
+.cg-qz-text { font-weight: bold; margin-bottom: 6px; }
+.cg-opts { display: flex; flex-direction: column; gap: 6px; }
+.cg-opt {
+  min-height: 44px; padding: 6px 10px; text-align: left; font: inherit;
+  border: 1px solid #8a8a8a; border-radius: 6px; background: #fff; color: #222;
+}
+.cg-opt:disabled { cursor: default; opacity: .75; }
+.cg-opt.right { border-color: #3b6d11; background: #e3f2d3; opacity: 1; font-weight: bold; }
+.cg-opt.wrong { border-color: #b3261e; background: #fbe0dc; opacity: 1; }
+.cg-why { margin-top: 6px; font-size: 13px; line-height: 1.6; }
+.cg-why.ok { color: #3b6d11; }
+.cg-why.no { color: #b3261e; }
+.cg-score { text-align: center; }
+.cg-score .cs-mini { margin-left: 8px; }
+.cg-opt:focus-visible { outline: 3px solid #235fa4; outline-offset: 2px; }
+
+/* 步驟條 */
+.cg-stepper { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; padding: 0; margin: 4px 0 8px; font-size: 12px; }
+.cg-stepper li { padding: 2px 10px; border-radius: 999px; background: #e4e4e4; color: #666; }
+.cg-stepper li.done { background: #d9ecc9; color: #3b6d11; }
+.cg-stepper li.done::before { content: '✓ '; }
+.cg-stepper li.now { background: #e06c00; color: #fff; font-weight: bold; }
+
+.cg-coach { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; padding: 8px 10px; border: 3px solid #e06c00; border-radius: 8px; background: #fff1a8; font-weight: bold; }
+.cg-coach-tag { background: #e06c00; color: #fff; border-radius: 999px; padding: 1px 10px; font-size: 13px; }
+.cg-oops { margin: 6px 0; padding: 6px 10px; background: #fbe0dc; border-left: 4px solid #b3261e; color: #7a1a14; }
+
+/* 假的瀏覽器 */
+.cg-browser { border: 2px solid #3b3b3b; border-radius: 8px; overflow: hidden; margin: 6px 0 10px; background: #fff; }
+.cg-bar { display: flex; align-items: center; gap: 6px; padding: 4px 6px; background: #202a36; }
+.cg-back { min-width: 44px; min-height: 40px; border: none; border-radius: 6px; background: #3a4655; color: #fff; font: inherit; font-size: 18px; }
+.cg-back:disabled { opacity: .35; }
+.cg-url { flex: 1 1 auto; min-width: 0; padding: 6px 12px; border-radius: 999px; background: #34404e; color: #e7edf3; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cg-mock { flex: none; font-size: 11px; color: #ffd27a; }
+.cg-view { padding: 10px; }
+
+/* 按得到的「連結」：看起來像網頁連結，但夠大好按 */
+.cg-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: none; background: none; font: inherit; color: #1a4fb8; text-decoration: underline; text-align: left; cursor: pointer; }
+.cg-link:focus-visible, .cg-acc-head:focus-visible, .cg-back:focus-visible, .cg-go:focus-visible { outline: 3px solid #235fa4; outline-offset: 2px; }
+
+/* 搜尋 */
+.cg-engine { font-weight: bold; font-size: 16px; margin-bottom: 6px; }
+.cg-search-row { display: flex; gap: 6px; }
+.cg-search-row input { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid #999; border-radius: 999px; font: inherit; }
+.cg-suggest { margin-top: 4px; font-size: 13px; color: #555; }
+.cg-results { list-style: none; padding: 0; margin: 8px 0 0; }
+.cg-results li { padding: 6px 0; border-bottom: 1px solid #eee; }
+.cg-r-url { font-size: 12px; color: #3b6d11; }
+.cg-r-title { font-size: 16px; min-height: 40px; }
+.cg-r-desc { font-size: 13px; color: #555; }
+
+/* 教務處頁 */
+.cg-aca-head { margin: -10px -10px 0; padding: 10px; background: #4f6d9a; color: #fff; font-weight: bold; }
+.cg-crumb { margin: 0 -10px 8px; padding: 10px; background: #203250; color: #cfd8e6; font-size: 13px; }
+.cg-aca-title { margin: 6px 0; font-size: 17px; font-weight: normal; }
+.cg-acc { border: 1px solid #ddd; }
+.cg-acc-item + .cg-acc-item { border-top: 1px solid #ddd; }
+.cg-acc-head { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; padding: 0 14px; border: none; background: #fff; font: inherit; font-weight: bold; text-align: left; }
+.cg-acc-head[aria-expanded="true"] { background: #f6f6f6; }
+.cg-acc-body { display: flex; flex-direction: column; margin-left: 14px; border-left: 1px solid #ddd; }
+.cg-acc-body .cg-link { color: #203250; font-weight: bold; text-decoration: none; padding: 0 12px; border-bottom: 1px solid #eee; }
+
+/* 必修科目表系統（舊式網頁） */
+.cg-moltke { font-family: 'Times New Roman', 'PMingLiU', serif; }
+.cg-year { text-align: center; margin-bottom: 8px; }
+.cg-colleges { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); border: 1px solid #777; padding: 2px 6px; }
+.cg-dot::before { content: ''; flex: none; width: 12px; height: 12px; margin-right: 4px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffcf7a, #a35a00); }
+.cg-dot.green::before { background: radial-gradient(circle at 35% 35%, #a8f59b, #1d7a12); }
+.cg-dot.on { color: #6a1b6a; }
+.cg-dept-box { margin: 12px 0 0; border: 1px solid #777; }
+.cg-dept-title { padding: 4px; background: #fff9c4; text-align: center; font-weight: bold; border-bottom: 1px solid #777; }
+.cg-dept-sub { padding: 2px 6px; border-bottom: 1px solid #777; }
+.cg-depts { display: flex; flex-direction: column; padding: 4px 6px; }
+
+/* 資管系必修表 */
+.cg-mis-title { margin: 0 0 6px; font-size: 16px; }
+.cg-mis p { margin: 6px 0; }
+
+/* 通識 PDF */
+.cg-download { margin: 6px 0; padding: 6px 10px; background: #e3f2d3; border: 1px solid #9cc58a; border-radius: 6px; color: #2d5a0c; font-size: 13px; }
+.cg-pdf { background: #fff; }
+.cg-pdf-title { text-align: center; font-weight: bold; font-size: 16px; }
+.cg-pdf-sub { text-align: center; font-size: 13px; margin-bottom: 6px; }
+.cg-pdf-table { min-width: 520px; }
+.cs-table.cg-pdf-table tbody th.cg-area { background: #e9e0c9; white-space: nowrap; }
+.cs-table.cg-pdf-table tbody tr td { background: #fff; }
+.cs-table.cg-pdf-table td.cg-cr { text-align: center; color: #b3261e; font-weight: bold; white-space: nowrap; }
+.cs-table.cg-pdf-table tr.cg-total td { background: #fff3c4; font-weight: bold; }
+.cg-pdf-notes { margin-top: 6px; font-size: 12px; line-height: 1.6; }
+.cg-red { color: #b3261e; }
