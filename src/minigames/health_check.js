@@ -266,7 +266,8 @@ export function run(root, done) {
         endEye(EYE_ROWS[row].value);
         return;
       }
-      endEye(EYE_ROWS[row].value);
+      // 答錯或看不清楚：記最後一行答對的值（第一行就看不到記「0.1 以下」）
+      endEye(row === 0 ? '0.1 以下' : EYE_ROWS[row - 1].value);
     }
 
     function endEye(value) {
@@ -274,9 +275,9 @@ export function run(root, done) {
       const eye = eyes[eyeIndex];
       eyeResults.push(`${eye.name} ${value}`);
       eyeIndex += 1;
-      drawChart(true);
+      drawChart(false);
       if (eyeIndex < eyes.length) {
-        stage('視力站', scene, `${eye.name}停在 ${value} 這行（示意值）。換另一隻眼睛！`,
+        stage('視力站', scene, `${eye.name}看得到 ${value} 那一行（示意值）。換另一隻眼睛！`,
           button('換眼睛', () => { if (alive()) startEye(); }));
         return;
       }
@@ -454,7 +455,7 @@ export function run(root, done) {
     steps: [
       '依序完成身高體重、視力、血壓、抽血四站，體檢單會逐站打勾。',
       '身高體重：脫鞋站上量測台、站直，看頭板降下來量身高。',
-      '視力：每隻眼睛從最大的 E 開始，答對就看下一行，答錯或看不清楚就記下當行的示意值。',
+      '視力：每隻眼睛從最大的 E 開始，答對就看下一行，答錯或看不清楚就停，記下最後答對那一行的示意值。',
       '血壓：坐好把手臂伸進壓脈帶，量的時候不要動。抽血：照護理師說的做，最後用棉花壓住 3 秒。',
       '畫面上的數字都是遊戲隨機產生，不需要輸入任何真實資料。四站完成才能按「回到校園」。',
     ],
