@@ -49,6 +49,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   loadMap(key, x, y, dir) {
+    this.stopWander();
     if (this.layer) this.layer.destroy(true);
     this.map = buildMap(key);
     this.layer = this.add.container(0, 0);
@@ -106,8 +107,10 @@ export class WorldScene extends Phaser.Scene {
     this.npcs = this.map.npcs.map((n) => {
       const spr = this.add.image(n.x * TILE, n.y * TILE, `${n.sprite}-down`).setOrigin(0);
       this.layer.add(spr);
-      return { ...n, spr };
+      return { ...n, spr, home: { x: n.x, y: n.y } };
     });
+    this.greeted = new Set();
+    this.startWander();
 
     const start = mapStart(key);
     this.tx = x ?? start.x;
@@ -219,6 +222,7 @@ export class WorldScene extends Phaser.Scene {
         this.moving = false;
         this.savePos();
         this.checkWarp();
+        this.checkGreet();
       },
     });
   }
@@ -245,8 +249,12 @@ export class WorldScene extends Phaser.Scene {
       this.marker = null;
     }
     const q = state.currentMain();
-    const t = q && findTarget(q.target);
-    if (!t || t.map !== this.map.key) return;
+    const found = q && findTarget(q.target);
+    if (!found || found.map !== this.map.key) return;
+    // 會走動的 NPC（室友）：箭頭跟著他現在的位置
+    const live = this.npcs.find((n) => n.id === q.target);
+    const t = live ? { ...found, x: live.x, y: live.y } : found;
+    this.markerFor = live ? live.id : null;
     // 建築指向門，NPC 指向頭上
     const x = t.kind === 'building' ? t.x + Math.floor(t.w / 2) : t.x;
     const y = t.kind === 'building' ? t.y + t.h - 1 : t.y;
@@ -263,6 +271,118 @@ export class WorldScene extends Phaser.Scene {
       .setDepth(10);
     if (t.kind === 'building') this.marker.y -= 11; // 讓開名牌
     this.tweens.add({ targets: this.marker, y: this.marker.y - 4, duration: 450, yoyo: true, repeat: -1 });
+  }
+
+  // ---------- 會走動的 NPC（maps.js 的 wander、greet） ----------
+  // wander：每隔一下隨機走一步，離原位最多 wander 格；
+  // greet：玩家走到 greet 格以內，他會走過來打招呼（每次進這張地圖一次）。
+  // 之後要做「跟室友出去吃飯」之類的支線，直接用 npc id 'roommate' 當 target 就好。
+  startWander() {
+    if (!this.npcs.some((n) => n.wander)) return;
+    this.wanderTimer = this.time.addEvent({ delay: 1100, loop: true, callback: () => this.wanderTick() });
+  }
+
+  stopWander() {
+    if (this.wanderTimer) this.wanderTimer.remove();
+    this.wanderTimer = null;
+    (this.npcs || []).forEach((n) => this.tweens.killTweensOf(n.spr));
+  }
+
+  // 這格 NPC 能不能站：不是牆、不是別人、不是玩家、不是傳送點、不在門口
+  npcCanStand(n, x, y) {
+    const t = this.tileAt(x, y);
+    if (t === undefined || SOLID.has(t)) return false;
+    if (x === this.tx && y === this.ty) return false;
+    if (this.npcs.some((o) => o !== n && o.x === x && o.y === y)) return false;
+    if (this.map.warps.some((w) => w.x === x && w.y === y)) return false;
+    // 別擋在門口（玩家要進建築）
+    if (Object.values(VEC).some(([dx, dy]) => this.map.doors[`${x + dx},${y + dy}`])) return false;
+    return true;
+  }
+
+  wanderTick() {
+    if (this.busy || dialogOpen()) return;
+    this.npcs.forEach((n) => {
+      if (!n.wander || n.walking || Math.random() < 0.35) return;
+      const dirs = Object.keys(VEC).filter((d) => {
+        const [dx, dy] = VEC[d];
+        const x = n.x + dx;
+        const y = n.y + dy;
+        return Math.abs(x - n.home.x) + Math.abs(y - n.home.y) <= n.wander && this.npcCanStand(n, x, y);
+      });
+      if (dirs.length) this.npcStep(n, dirs[Math.floor(Math.random() * dirs.length)]);
+    });
+  }
+
+  npcFace(n, dir) {
+    const key = `${n.sprite}-${dir}`;
+    if (this.textures.exists(key)) n.spr.setTexture(key);
+  }
+
+  // 走一格；先改 x、y（別人和玩家就不會走進這格），再播動畫
+  npcStep(n, dir, done) {
+    const [dx, dy] = VEC[dir];
+    n.x += dx;
+    n.y += dy;
+    n.walking = true;
+    n.steps = (n.steps || 0) + 1;
+    const walkKey = `${n.sprite}-${dir}-${n.steps % 2 ? 1 : 3}`;
+    if (this.textures.exists(walkKey)) n.spr.setTexture(walkKey);
+    else this.npcFace(n, dir);
+    this.tweens.add({
+      targets: n.spr,
+      x: n.x * TILE,
+      y: n.y * TILE,
+      duration: STEP_MS * 2,
+      onComplete: () => {
+        this.npcFace(n, dir);
+        n.walking = false;
+        if (this.markerFor === n.id) this.refreshMarker();
+        if (done) done();
+      },
+    });
+  }
+
+  // 玩家走近：NPC 一步一步走到玩家旁邊，轉向玩家，說招呼語
+  checkGreet() {
+    if (this.busy || dialogOpen()) return;
+    const n = this.npcs.find(
+      (o) => o.greet && !this.greeted.has(o.id) && Math.abs(o.x - this.tx) + Math.abs(o.y - this.ty) <= o.greet,
+    );
+    if (!n) return;
+    this.greeted.add(n.id);
+    this.busy = true; // 他走過來的時候玩家先別動
+    const toward = (tries) => {
+      const dist = Math.abs(n.x - this.tx) + Math.abs(n.y - this.ty);
+      const options = Object.keys(VEC)
+        .map((d) => [d, n.x + VEC[d][0], n.y + VEC[d][1]])
+        .filter(([, x, y]) => Math.abs(x - this.tx) + Math.abs(y - this.ty) < dist && this.npcCanStand(n, x, y));
+      if (dist <= 1 || !options.length || tries > 8) {
+        this.greetNow(n);
+        return;
+      }
+      if (n.walking) {
+        this.time.delayedCall(STEP_MS, () => toward(tries + 1));
+        return;
+      }
+      this.npcStep(n, options[0][0], () => toward(tries + 1));
+    };
+    toward(0);
+  }
+
+  greetNow(n) {
+    // 彼此轉向對方
+    const dx = this.tx - n.x;
+    const dy = this.ty - n.y;
+    const face = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+    const back = { up: 'down', down: 'up', left: 'right', right: 'left' }[face];
+    this.npcFace(n, face);
+    if (Math.abs(dx) + Math.abs(dy) === 1) {
+      this.dir = back;
+      this.player.setTexture(`player-${back}`);
+    }
+    this.busy = false;
+    say(n.greetLines || [`${n.name}：嗨！`]);
   }
 
   // ---------- 互動 ----------

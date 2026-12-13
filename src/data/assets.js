@@ -18,6 +18,7 @@ export const SHEETS = {
   campus: { file: 'assets/tiles/CampusExtra.png' }, // 本專案自己畫的（CC0）：0 紅磚道、1 柏油路、2 柏油路＋虛線
   boy: { file: 'assets/characters/Boy.png' }, // 主角
   girl: { file: 'assets/characters/Princess.png' }, // 學姊
+  roommate: { file: 'assets/characters/Roommate.png' }, // 室友小遠（素材包的 Villager3）
   dog: { file: 'assets/animals/DogOrange.png', w: 18, h: 16 }, // 校狗花花
   magpie: { file: 'assets/animals/BlueMagpie.png' }, // 台灣藍鵲（本專案自己畫的，CC0）：0 停著、1～2 飛、3～4 叼著學生證飛
   items: { file: 'assets/items/Items.png' }, // 道具（本專案自己畫的，CC0）：順序見 src/data/items.js
@@ -79,6 +80,7 @@ export const TEXTURES = {
 
   ...character('player', 'boy', true),
   ...character('npc', 'girl', false),
+  ...character('roommate', 'roommate', true), // 會走動，要有走路格
   'dog-down': [['dog', 0, { x: -1 }]],
   'magpie-down': [['magpie', 0]],
   'magpie-fly-1': [['magpie', 1]],

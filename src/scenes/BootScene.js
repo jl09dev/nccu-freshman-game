@@ -54,6 +54,7 @@ export class BootScene extends Phaser.Scene {
     });
     this.makeCharacter('player', 0x2f5d9e, 0xf2c9a0, need);
     this.makeCharacter('npc', 0x9e2f6b, 0xf2c9a0, need);
+    this.makeCharacter('roommate', 0x4a8a3c, 0xc98f5e, need);
     if (need('dog-down')) this.makeDog();
     if (need('magpie-down')) this.makeMagpie();
     if (need('sign-down')) this.makeSign();

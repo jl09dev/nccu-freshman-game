@@ -157,8 +157,13 @@ const MAP_DEFS = {
     npcs: [
       // 校車「百年樓站」在國際大樓、傳院附近 TODO：待確認 站牌確切位置
       { id: 'bus_stop', name: '校車站牌', x: 22, y: 11, sprite: 'sign' },
-      // 室友：在自強宿舍門口旁邊
-      { id: 'roommate', name: '室友', x: 14, y: 7, sprite: 'npc' },
+      // 室友小遠：在自強宿舍門口附近走來走去（wander：離原位最多幾格），
+      // 你走到 greet 格以內，他會走過來打招呼（每次進這張地圖一次）
+      {
+        id: 'roommate', name: '室友小遠', x: 14, y: 7, sprite: 'roommate',
+        wander: 2, greet: 4,
+        greetLines: ['小遠：欸！你就是新室友吧？', '小遠：我是小遠，住同一間。有空來找我聊聊～'],
+      },
     ],
     warps: [
       { x: 3, y: 1, to: { map: 'down', x: 27, y: 30 } },
