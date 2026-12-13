@@ -40,19 +40,22 @@ export function run(root, done) {
     }
     const ranked = el('ol', { class: 'dorm-ranking' });
     choices.forEach((dorm, index) => {
-      const up = button('上移', () => move(index, -1));
-      const down = button('下移', () => move(index, 1));
-      up.setAttribute('aria-label', `上移${dorm.id}`);
-      down.setAttribute('aria-label', `下移${dorm.id}`);
-      up.disabled = index === 0;
-      down.disabled = index === choices.length - 1;
+      // 志願序下拉選單：選 1、2、3…… 就把這個宿舍移到那個順位，其他往後排
+      const order = el('select', {
+        class: 'dorm-order',
+        'aria-label': `${dorm.id}的志願序`,
+        onchange: (event) => moveTo(index, Number(event.target.value) - 1),
+      }, choices.map((_, rank) => el('option', { value: rank + 1, selected: rank === index }, `${rank + 1}`)));
       const remove = button('移除', () => {
         choices.splice(index, 1);
         render(`加入${dorm.id}`);
       }, { ghost: true });
       remove.setAttribute('aria-label', `移除${dorm.id}`);
-      ranked.append(el('li', {}, el('b', {}, `第 ${index + 1} 志願：${dorm.id}`),
-        el('div', { class: 'dorm-actions' }, up, down, remove)));
+      ranked.append(el('li', {},
+        el('label', { class: 'dorm-order-label' }, '志願序', order),
+        el('b', {}, dorm.id),
+        el('span', { class: 'dorm-name' }, dorm.name),
+        remove));
     });
     const submit = button('送出志願並抽籤', draw);
     submit.disabled = choices.length < 3;
@@ -62,7 +65,7 @@ export function run(root, done) {
       el('h3', {}, '可選宿舍'), available,
       el('h3', {}, '我的志願'),
       el('p', { role: 'status' }, `已排 ${choices.length} 個志願，至少需 3 個。送出前都能調整或移除。`),
-      choices.length ? ranked : el('p', {}, '請依喜好加入宿舍，先加入的排在前面。'),
+      choices.length ? ranked : el('p', {}, '請依喜好加入宿舍，先加入的排在前面，之後可用下拉選單調整志願序。'),
       el('div', { class: 'dorm-actions' }, button('清空重排', () => { choices = []; render(); }, { ghost: true }), submit),
     );
     if (focusLabel) {
@@ -71,10 +74,12 @@ export function run(root, done) {
     }
   }
 
-  function move(index, offset) {
-    const dorm = choices[index];
-    [choices[index], choices[index + offset]] = [choices[index + offset], choices[index]];
-    render(`移除${dorm.id}`);
+  function moveTo(from, to) {
+    if (to < 0 || to >= choices.length || to === from) return;
+    const [dorm] = choices.splice(from, 1);
+    choices.splice(to, 0, dorm);
+    render();
+    root.querySelector(`select[aria-label="${dorm.id}的志願序"]`)?.focus();
   }
 
   function draw() {
@@ -115,7 +120,7 @@ export function run(root, done) {
     title: '宿舍抽籤', sim: true,
     steps: [
       '閱讀宿舍說明，依喜好加入至少 3 個志願。',
-      '用上移、下移改順序，也能移除或清空重排；送出前都能反悔。',
+      '在「我的志願」用志願序下拉選單選 1、2、3……改順序，也能移除或清空重排；送出前都能反悔。',
       '送出後看 3 秒抽籤動畫。本劇情固定入住自強；莊敬第一志願額滿時會改分發。',
       '結果可再玩一次；按「回到校園」才完成任務。',
     ],

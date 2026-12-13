@@ -3,7 +3,12 @@
 .dorm-lottery .dorm-card { border: 2px solid #b9a784; padding: 10px; background: #fff9e9; }
 .dorm-lottery .dorm-card p { margin: 0 0 8px; }
 .dorm-lottery .dorm-ranking { list-style: none; padding: 0; display: grid; gap: 10px; }
-.dorm-lottery .dorm-ranking li { border-left: 4px solid #80613e; padding: 8px; background: #f2e7cb; }
+.dorm-lottery .dorm-ranking li { border-left: 4px solid #80613e; padding: 8px; background: #f2e7cb; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.dorm-lottery .dorm-ranking li .pixel-btn { margin-left: auto; }
+.dorm-lottery .dorm-order-label { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.dorm-lottery .dorm-order { min-height: 44px; min-width: 64px; padding: 4px 8px; font-size: 18px; font-weight: bold; border: 3px solid #3b2a20; background: #fffbea; color: #3b2a20; border-radius: 4px; }
+.dorm-lottery .dorm-order:focus-visible { outline: 3px solid #235fa4; outline-offset: 2px; }
+.dorm-lottery .dorm-name { color: #6b5a45; font-size: 14px; }
 .dorm-lottery .dorm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .dorm-lottery button { min-height: 44px; min-width: 44px; max-width: 100%; white-space: normal; }
 .dorm-lottery button:disabled { opacity: .5; cursor: not-allowed; }
