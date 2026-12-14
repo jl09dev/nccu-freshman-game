@@ -20,6 +20,24 @@ const MINIGAMES = {
   magpie: { title: '躲藍鵲', plan: '藍鵲從天上俯衝，左右閃避，撐過 15 秒就能拿回學生證（失敗要去補辦）。' },
 };
 
+// 用 fetch 下載小遊戲原始碼，把相對路徑換成完整網址後，從 blob 網址載入。
+// 只在一般 import 被擋掉時才用。
+async function importViaFetch(file) {
+  const url = new URL(file, import.meta.url).href;
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const abs = (p) => new URL(p, url).href;
+  const src = (await res.text())
+    .replace(/(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\.{1,2}\/[^'"]+)\2/g, (m, pre, q, p) => `${pre}${q}${abs(p)}${q}`)
+    .replace(/\bimport\.meta\.url\b/g, JSON.stringify(url));
+  const blobUrl = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+  try {
+    return await import(blobUrl);
+  } finally {
+    URL.revokeObjectURL(blobUrl);
+  }
+}
+
 export class MinigameScene extends Phaser.Scene {
   constructor() {
     super('Minigame');
@@ -35,9 +53,12 @@ export class MinigameScene extends Phaser.Scene {
     box.hidden = false;
 
     const file = `../minigames/${id}.js`;
-    // 瀏覽器可能留著舊的快取檔案，第一次載入失敗就加時間戳記再載一次
+    // 1. 一般載入
+    // 2. 失敗就加時間戳記再載一次（避開瀏覽器留著的舊快取）
+    // 3. 還是失敗就自己下載原始碼再載入（擋廣告的擴充功能有時會擋掉檔名像 bus_ride.js 的程式檔）
     import(file)
       .catch(() => import(`${file}?t=${Date.now()}`))
+      .catch((err) => importViaFetch(file).catch(() => Promise.reject(err)))
       .then((mod) => {
         if (typeof mod.run !== 'function') throw new Error(`小遊戲 ${id} 沒有匯出 run()`);
         placeholder.hidden = true;
@@ -68,7 +89,7 @@ export class MinigameScene extends Phaser.Scene {
     placeholder.hidden = false;
     document.getElementById('mg-title').textContent = `🎮 ${game.title}`;
     document.getElementById('mg-plan').textContent = error
-      ? `這個小遊戲已經做好了，但這次沒有載入成功。請按 Ctrl＋Shift＋R 重新整理再試一次。（錯誤：${error}）`
+      ? `這個小遊戲已經做好了，但這次沒有載入成功。如果有開擋廣告的擴充功能，請先對這個網站關掉，再按 Ctrl＋Shift＋R 重新整理。（錯誤：${error}）`
       : game.plan;
     // 「小遊戲製作中」那行只在真的還沒做時顯示
     const wip = document.getElementById('mg-wip');
