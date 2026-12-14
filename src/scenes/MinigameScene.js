@@ -55,7 +55,7 @@ export class MinigameScene extends Phaser.Scene {
     const file = `../minigames/${id}.js`;
     // 1. 一般載入
     // 2. 失敗就加時間戳記再載一次（避開瀏覽器留著的舊快取）
-    // 3. 還是失敗就自己下載原始碼再載入（擋廣告的擴充功能有時會擋掉檔名像 bus_ride.js 的程式檔）
+    // 3. 還是失敗就自己下載原始碼再載入（某些擴充功能會擋掉程式檔）
     import(file)
       .catch(() => import(`${file}?t=${Date.now()}`))
       .catch((err) => importViaFetch(file).catch(() => Promise.reject(err)))
@@ -89,7 +89,7 @@ export class MinigameScene extends Phaser.Scene {
     placeholder.hidden = false;
     document.getElementById('mg-title').textContent = `🎮 ${game.title}`;
     document.getElementById('mg-plan').textContent = error
-      ? `這個小遊戲已經做好了，但這次沒有載入成功。如果有開擋廣告的擴充功能，請先對這個網站關掉，再按 Ctrl＋Shift＋R 重新整理。（錯誤：${error}）`
+      ? `這個小遊戲已經做好了，但這次沒有載入成功。請按 Ctrl＋Shift＋R 重新整理再試一次；還是不行，請把這段錯誤截圖回報。（錯誤：${error}）`
       : game.plan;
     // 「小遊戲製作中」那行只在真的還沒做時顯示
     const wip = document.getElementById('mg-wip');

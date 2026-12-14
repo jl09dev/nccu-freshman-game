@@ -41,3 +41,5 @@
 - 程式註解、介面文字用繁體中文
 - 標 `TODO` 的內容是還沒跟學校官方資料確認的事實（地點、承辦單位）
 - 本機測試：`python3 -m http.server` 後開 http://localhost:8000（直接雙擊 index.html 不能跑 ES modules）
+
+- 根目錄的 `.nojekyll` 不能刪：GitHub Pages 用 Jekyll 會丟掉底線開頭的檔案（例如 src/minigames/_common.js），小遊戲在線上就載不起來。
