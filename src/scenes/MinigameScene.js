@@ -34,7 +34,10 @@ export class MinigameScene extends Phaser.Scene {
     root.innerHTML = '';
     box.hidden = false;
 
-    import(`../minigames/${id}.js`)
+    const file = `../minigames/${id}.js`;
+    // 瀏覽器可能留著舊的快取檔案，第一次載入失敗就加時間戳記再載一次
+    import(file)
+      .catch(() => import(`${file}?t=${Date.now()}`))
       .then((mod) => {
         if (typeof mod.run !== 'function') throw new Error(`小遊戲 ${id} 沒有匯出 run()`);
         placeholder.hidden = true;
@@ -44,21 +47,32 @@ export class MinigameScene extends Phaser.Scene {
         const cleanup = mod.run(root, (result) => this.done({ id, success: true, ...result }), { quest });
         if (typeof cleanup === 'function') this.cleanup = cleanup;
       })
-      .catch((err) => {
-        // 檔案不存在 = 還沒做，顯示佔位畫面；其他錯誤印出來方便除錯
-        if (!/Failed to fetch|Importing a module|error loading|Cannot find/i.test(String(err))) console.error(err);
-        this.showPlaceholder(id);
+      .catch(async (err) => {
+        console.error(err);
+        // 檔案不存在 = 還沒做，顯示佔位畫面；檔案在但載入或執行出錯，就把錯誤寫出來，方便回報
+        let exists = false;
+        try {
+          exists = (await fetch(new URL(file, import.meta.url), { method: 'HEAD', cache: 'no-store' })).ok;
+        } catch {
+          exists = false;
+        }
+        this.showPlaceholder(id, exists ? String(err && err.message ? err.message : err) : null);
       });
   }
 
-  showPlaceholder(id) {
+  showPlaceholder(id, error = null) {
     const game = MINIGAMES[id] || { title: id, plan: '' };
     const placeholder = document.getElementById('mg-placeholder');
     document.getElementById('mg-root').hidden = true;
     document.getElementById('minigame').classList.remove('running');
     placeholder.hidden = false;
     document.getElementById('mg-title').textContent = `🎮 ${game.title}`;
-    document.getElementById('mg-plan').textContent = game.plan;
+    document.getElementById('mg-plan').textContent = error
+      ? `這個小遊戲已經做好了，但這次沒有載入成功。請按 Ctrl＋Shift＋R 重新整理再試一次。（錯誤：${error}）`
+      : game.plan;
+    // 「小遊戲製作中」那行只在真的還沒做時顯示
+    const wip = document.getElementById('mg-wip');
+    if (wip) wip.hidden = Boolean(error);
     document.getElementById('mg-done').onclick = () => this.done({ id, success: true, skipped: true });
   }
 
