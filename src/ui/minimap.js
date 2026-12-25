@@ -50,6 +50,7 @@ export function setupMinimap() {
     toggleBig();
   });
   document.addEventListener('keydown', (e) => {
+    if (e.target?.matches?.('input, select, textarea') || !$('minigame').hidden || !$('log').hidden || !$('bag').hidden || !$('dialog').hidden) return;
     if (e.key === 'm' || e.key === 'M') toggleBig();
     if (e.key === 'Escape') box.classList.remove('big'), draw();
   });
@@ -74,10 +75,11 @@ export function setPlayer(x, y) {
 // 主線目標（金色）和支線目標（青色）
 function targets() {
   const out = [];
-  const main = state.data && state.currentMain();
+  const main = state.data && state.nextObjective();
   if (main) out.push({ ...findTarget(main.target), main: true });
   if (state.data) {
     state.activeSides().forEach((q) => {
+      if (q.id === main?.id) return;
       const t = findTarget(q.target);
       if (t) out.push({ ...t, main: false });
     });
@@ -147,7 +149,8 @@ export function draw() {
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
   map.buildings.forEach((b) => {
-    const text = big ? b.name : b.short || b.name;
+    if (!big && shown < 160) return;
+    const text = big && shown >= 480 ? b.name : b.short || b.name;
     const cx = (b.x + b.w / 2) * PX;
     const cy = (b.y + (b.h - 1) / 2) * PX;
     ctx.lineWidth = 3 * k;
@@ -160,6 +163,7 @@ export function draw() {
   // 好漢坡（山上山下的通道）
   ctx.font = `bold ${fontPx * 0.85}px "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif`;
   (map.stairs || []).forEach((st) => {
+    if (!big && shown < 160) return;
     const half = ctx.measureText('好漢坡').width / 2 + 2 * k;
     const cx = Math.min(Math.max((st.x + st.w / 2) * PX, half), W - half); // 不要超出邊界
     // 下面有空間就寫在下面，不然寫在上面

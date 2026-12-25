@@ -231,17 +231,18 @@ export function run(root, done) {
         o.rank === 'best' ? null : el('p', { class: 'bus-best' }, `最好的選擇：${best}`),
       ),
       el('div', { class: 'mg-center' },
-        button(i + 1 < ROUNDS.length ? '下一趟' : '看結果', () =>
+        i === 0 ? button('抵達校門，結束通勤練習', () => finish(score + pts, [...log, `${ROUNDS[i].title}：${o.name}（${label}）`])) : null,
+        button(i + 1 < ROUNDS.length ? '再練下一趟' : '看結果', () =>
           playRound(i + 1, score + pts, [...log, `${ROUNDS[i].title}：${o.name}（${label}）`])),
       ),
     );
   }
 
   function finish(score, log) {
-    const max = ROUNDS.length * 2;
+    const max = log.length * 2;
     const perfect = score === max;
     showResult(root, {
-      success: score >= max - 2,
+      success: score >= Math.ceil(max * 0.75),
       title: `通勤分數 ${score}／${max}`,
       lines: [
         ...log,
@@ -258,7 +259,7 @@ export function run(root, done) {
   howToPlay(root, {
     title: '搭公車到政大',
     steps: [
-      '開學前後要常常搭公車，共有四趟情境。',
+      '先練第一次到校。抵達後可以去找學姊，也能再練三趟通勤。',
       '每趟看出發時間和目標，選一條路線，看公車幾點開到。',
       '選到最好的路線拿 2 顆星，可以但不是最好拿 1 顆。',
     ],

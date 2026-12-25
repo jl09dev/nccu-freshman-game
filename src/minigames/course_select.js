@@ -40,8 +40,7 @@ const POINTS = [100, 85, 70, 55, 40, 30, 20, 15, 10];
 // TODO：待確認 沒排序的課實際分到多少點
 const UNRANKED_POINTS = 5;
 
-// TODO：待確認 107 手冊說「第一階段初選」不開放登記通識、體育，第二階段才開放全部科目；
-// 任務叫「一階選課」但目標含通識，要不要改成第二階段或拿掉通識目標？
+// 以開放必修及通識的登記情境練習；實際開放科目依當期選課日程。
 const GOAL = { required: 2, general: 1, credits: 9 };
 const GOAL_TEXT = `選上 ${GOAL.required} 門不同的必修 + 至少 ${GOAL.general} 門通識，總共至少 ${GOAL.credits} 學分`;
 
@@ -154,7 +153,7 @@ export function run(root, done) {
       ),
       el('div', { class: 'cs-profile' },
         el('div', {}, el('b', {}, '學號：'), 'DEMO0001　', el('b', {}, '姓名：'), '王小明（虛構）'),
-        el('div', {}, el('b', {}, '系級：'), '示範學系 一年級　', el('b', {}, '選課點數：'), '依選課排序分配，大一沒有身分加成'),
+        el('div', {}, el('b', {}, '系級：'), '資訊管理學系 一年級（示範）　', el('b', {}, '選課點數：'), '依選課排序分配，大一沒有身分加成'),
       ),
       el('div', { class: 'cs-goal' }, '🎯 目標：', GOAL_TEXT),
       el('div', { class: 'cs-hint', hidden: !s.hints, role: 'status' },
@@ -347,9 +346,9 @@ export function run(root, done) {
 
   function table(headers, rows, emptyText) {
     if (!rows.length) return el('p', { class: 'cs-empty' }, emptyText);
-    return el('div', { class: 'cs-table-wrap' }, el('table', { class: 'cs-table' },
+    return el('div', { class: 'cs-table-wrap' }, el('table', { class: 'cs-table cs-course-list' },
       el('thead', {}, el('tr', {}, headers.map((h) => el('th', {}, h)))),
-      el('tbody', {}, rows.map((r) => el('tr', {}, r.map((v) => el('td', {}, v))))),
+      el('tbody', {}, rows.map((r) => el('tr', {}, r.map((v, index) => el('td', { 'data-label': headers[index] }, v))))),
     ));
   }
 
@@ -473,11 +472,19 @@ export function run(root, done) {
       success: r.success,
       title: r.success ? '選課成功！' : '這次沒達成目標',
       lines,
-      onRetry: start,
+      onRetry: r.success ? start : () => {
+        s.phase = 'register';
+        s.result = null;
+        s.everUnsavedRank = false;
+        s.top = s.saved.size ? 'reg' : 'search';
+        s.tab = 'reg';
+        render();
+      },
+      retryLabel: r.success ? '再排一次' : '保留清單，調整志願',
       onBack: () => {
         if (returned) return;
         returned = true;
-        done({ success: r.success, credits: r.credits });
+        done({ success: r.success, credits: r.credits, deferred: !r.success });
       },
     });
   }
@@ -489,16 +496,12 @@ export function run(root, done) {
   }
 
   howToPlay(root, {
-    title: '一階選課',
+    title: '排第一張課表',
     sim: true,
     steps: [
       `目標：${GOAL_TEXT}。`,
-      '先看「必修科目查詢」：跟著模擬的搜尋和網頁，查資管系的必修和通識規定，最後有小測驗。',
-      '「課表查詢」找課，按「加入追蹤」。追蹤清單只是購物車，放進去不等於選課。',
-      '「追蹤清單」勾「加入我的登記清單」，再按「儲存並執行目前設定」。',
-      '「遞補&登記清單」排選課排序（01～99，不能重複），熱門課排前面，記得再儲存。',
-      '注意衝堂和同名課：兩門都選上時，後面的志願會被擠掉。',
-      '最後按「結束登記，等待分發」，看選上哪些課、沒選上的原因。',
+      '第一步先查必修科目表。進系統後，「下一步」會告訴你現在該按哪裡。',
+      '這次用虛構班別練習必修和通識；實際開放科目與登記時間看當學期公告。',
     ],
   }, start);
 }

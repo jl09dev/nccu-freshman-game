@@ -37,7 +37,7 @@ export const CHAPTERS = {
 };
 
 // 主線（照順序）
-export function mainQuests(college) {
+export function mainQuests(college, commuter = false) {
   const c = COLLEGES.find((cc) => cc.id === college) || COLLEGES[0];
   return [
     // ---------- 第1章 ----------
@@ -49,8 +49,8 @@ export function mainQuests(college) {
       hint: '你剛在正門口的「政大站」下車。跟旁邊的公車站牌互動，回想今天怎麼搭車來的。',
       target: 'zhinan_stop',
       lines: [
-        '（開學前一天，你拖著行李從台北車站出發……）',
-        '（台北到政大的公車路線好多，哪一條最穩？）',
+        '（第一次到政大，你從台北車站出發。手機裡有一則迎新群組的訊息。）',
+        '學姊：今天先認校門口，接著把報到、選課和第一週上課各練一遍。車要到了，你打算怎麼搭？',
       ],
       minigame: 'bus_ride',
       after: ['（「政大站到了」——正門就在眼前！）', '（直屬學姊說會在校門口等你，去找她吧。）'],
@@ -62,10 +62,11 @@ export function mainQuests(college) {
       hint: '直屬學姊在校門口附近等你。',
       target: 'senior',
       lines: [
-        '學姊：嗨嗨！你就是我的直屬學弟妹吧～',
+        '學姊：歡迎！我是比你早入學、陪你認識系上的直屬學姊。你的第一張課表，我們一起排。',
         '學姊：這是新生包，裡面有入學通知、選課說明跟書院介紹。',
-        '學姊：第一件事，先去行政大樓的教務處，把學號查好！',
+        '學姊：先去行政大樓練習查學號。實際辦理時，在教務處的新生服務網就能查。「帶我去任務地點」隨時可以帶路。',
       ],
+      minigame: 'first_week',
       give: '新生包',
     },
     {
@@ -80,26 +81,33 @@ export function mainQuests(college) {
       ],
       minigame: 'student_id',
       // TODO：確認新生實際領學生證的時間和地點，這裡先在查學號時一起拿
-      after: ['教務處：之後 iNCCU 的帳號就是你的學號。', '教務處：這是你的學生證，要收好喔！'],
+      after: ['教務處：之後 iNCCU 的帳號就是你的學號。', '教務處：這張是遊戲裡的學生證。實際領卡、資料維護和學歷驗證，請看你入學年度的學士班報到說明。'],
       give: '學生證',
       setFlag: 'hasStudentId',
     },
     {
       id: 'open_mail',
       chapter: 1,
-      title: '開通學校信箱',
+      title: '認識校務入口與雲端帳號',
       hint: '再跟教務處問問信箱的事。',
       target: 'admin',
       lines: [
-        '教務處：學校的 mail2000 信箱很容易擋掉外面寄來的信。',
+        '學姊：系辦會寄通知，老師也可能用雲端工具上課。先認識校務入口 iNCCU，再練習開通服務。',
         '教務處：建議到 iNCCU → 個人設定 → 進階設定，把 G suite 跟 Microsoft 帳號都開通。',
       ],
       minigame: 'open_mail',
-      after: ['教務處：很多老師用 Google Meet 或 Teams 上課，兩個都要開喔！'],
+      after: ['學姊：記得查看學校信箱。課程公告、教材和作業，開學後再依各科老師指定的平台找。'],
     },
 
     // ---------- 第2章 ----------
-    {
+    ...(commuter ? [{
+      id: 'commute_scout', chapter: 2, title: '先走一次到教室的路',
+      hint: `從校門找到${c.library}所在的大樓，替第一天上課探路。`,
+      target: c.target,
+      lines: ['同學：我也通勤！我們先照課表找大樓，看看從下車到教室還要走多久。',
+        '學姊：把車程、等車和步行分開估。跨山上山下排課時，也要留換教室的時間。'],
+      minigame: 'first_week',
+    }] : [{
       id: 'dorm_lottery',
       chapter: 2,
       title: '宿舍抽籤',
@@ -108,7 +116,7 @@ export function mainQuests(college) {
       target: 'zhuangjing',
       lines: [
         '宿舍服務台：新生宿舍要先申請、再抽籤喔。',
-        '宿舍服務台：抽中之後可以排宿舍志願，來試試手氣吧！',
+        '宿舍服務台：今天用模擬志願比較舍別。實際申請、床位分配和入住時間分別看住宿組公告；通勤同學也能體驗這段故事。',
       ],
       minigame: 'dorm_lottery',
       after: ['宿舍服務台：恭喜！你被分到山上的自強宿舍，記得帶克潮靈。'],
@@ -128,7 +136,7 @@ export function mainQuests(college) {
     {
       id: 'buy_dehumid',
       chapter: 2,
-      title: '去安九買克潮靈',
+      title: '找山上生活補給點',
       hint: '安九就在自強宿舍旁邊。',
       target: 'an9',
       lines: ['店員：克潮靈一盒，謝謝光臨～', '（大部分生活用品山上都買得到，不用從家裡搬。）'],
@@ -151,24 +159,23 @@ export function mainQuests(college) {
       ],
       minigame: 'fire_drill',
       after: [
-        '宿舍阿姨：很好！記住：走安全梯、不搭電梯、往下跑、低姿勢。',
-        '宿舍阿姨：真的失火時，逃不出去就把門關緊、塞住門縫，等人來救。',
+        '宿舍阿姨：這次演練的安全梯無煙、出口暢通，所以能下樓往外疏散。記住集合點的位置。',
+        '宿舍阿姨：如果路線有濃煙，別穿越。到相對安全的房間關門，打 119 告知位置。',
       ],
-    },
-
+    }]),
     // ---------- 第3章 ----------
     {
       id: 'course_select',
       chapter: 3,
-      title: '一階選課',
-      hint: '回自強宿舍房間，打開電腦選課。',
-      target: 'ziqiang',
+      title: '從登記到分發：排第一張課表',
+      hint: commuter ? '回學院大樓，打開電腦練習選課。' : '回自強宿舍房間，打開電腦選課。',
+      target: commuter ? c.target : 'ziqiang',
       lines: [
-        '（你打開電腦，登入選課系統……）',
-        '（記住：課要從追蹤清單加到登記清單，排好志願序，最後一定要按「儲存並執行」！）',
+        '學姊：室友的課表跟你不一樣很正常。「灌檔」是學校先排進去的課；先把自己的課表跟入學年度必修表對一次。',
+        '學姊：在練習裡找「必修科目查詢」，選商學院、資訊管理學系。查班別、排志願、儲存，分發後再回個人課表確認。',
       ],
       minigame: 'course_select',
-      after: ['（選課結果出來了！）'],
+      after: ['室友：我追蹤了課卻沒選上！', '你：追蹤是備選名單。先核對登記與分發結果，再看下一階段加退選的機會。'],
     },
 
     // ---------- 第4章 ----------
@@ -176,15 +183,15 @@ export function mainQuests(college) {
       id: 'register_pay',
       chapter: 4,
       title: '註冊繳費',
-      hint: '下山回行政大樓辦理註冊繳費。',
+      hint: '前往行政大樓，練習核對繳費單與註冊狀態。',
       target: 'admin',
       lines: [
-        '教務處：要在規定時間內完成繳費註冊喔，延誤太久學籍會被註銷！',
+        '教務處：打開本學期繳費單，先核對住宿費與減免項目。如果金額還沒更新，先查公告再繳。',
         '教務處：需要學雜費減免的話，要先申請減免，再辦學貸。',
       ],
       minigame: 'register',
       after: [
-        '教務處：註冊完成！',
+        '教務處：模擬繳費完成。實際繳完保留收據，等入帳後再確認註冊狀態。',
         '教務處：對了，新生體檢也要記得做，沒做的話 iNCCU 會被停權喔。',
       ],
     },
@@ -196,6 +203,7 @@ export function mainQuests(college) {
       title: `去${c.library}報到`,
       hint: `去你們學院的圖書館：${c.library}。`,
       target: c.target,
+      minigame: 'first_week',
       requireFlag: 'healthDone',
       lockedLines: [
         '（你想登入 iNCCU 查圖書館資料……）',
@@ -204,7 +212,7 @@ export function mainQuests(college) {
       ],
       lines: [
         `館員：歡迎來到${c.library}！`,
-        '館員：其實所有學生都可以進所有圖書館喔，不用怕走錯。',
+        '館員：明早的課在哪一棟？打開自己的課表看班別、教室，再比對地圖。室友剛好也在問這件事。',
       ],
     },
     {
@@ -224,13 +232,13 @@ export function mainQuests(college) {
     {
       id: 'orientation',
       chapter: 5,
-      title: '向學姊回報',
+      title: '回覆班群的第一週求救訊息',
       hint: '回校門口找直屬學姊。',
       target: 'senior',
       lines: [
-        '學姊：哇，你全部都搞定了！',
-        '學姊：恭喜你正式成為政大人，開學見！',
+        '學姊：第一堂課快到了，班群一直跳訊息。這次換你幫忙，看看同學各自卡在哪一步。',
       ],
+      minigame: 'first_week',
       finale: true,
     },
   ];
@@ -242,7 +250,7 @@ export const SIDE_QUESTS = [
   {
     id: 'health_check',
     title: '新生體檢',
-    hint: '去體檢站完成新生體檢（不做的話 iNCCU 會被停權）。',
+    hint: '在遊戲的體檢站練流程。現實中先看身心健康中心公告，確認健康資料卡、場次或繳交報告期限。',
     unlockAfter: 'register_pay',
     target: 'health',
     lines: ['護理師：來，量身高體重、視力，然後抽血。'],

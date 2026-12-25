@@ -48,7 +48,7 @@ export function howToPlay(root, { title, sim = false, steps = [], startLabel = '
 
 // 結果畫面。success 決定顯示 🎉 或 😵；lines 是要列出來的說明（例如每門課為什麼沒選上）
 // 有 onRetry 就多一顆「再玩一次」；按「回到校園」才會呼叫 onBack()（通常直接傳 done 進來）
-export function showResult(root, { success, title, lines = [], onRetry, onBack }) {
+export function showResult(root, { success, title, lines = [], onRetry, retryLabel = '再玩一次', onBack }) {
   root.innerHTML = '';
   root.append(
     el('div', { class: 'mg-result' },
@@ -56,7 +56,7 @@ export function showResult(root, { success, title, lines = [], onRetry, onBack }
       el('h2', {}, title || (success ? '成功！' : '失敗了')),
       lines.length ? el('ul', {}, lines.map((l) => el('li', {}, l))) : null,
       el('div', { class: 'mg-row', style: { justifyContent: 'center' } },
-        onRetry ? button('再玩一次', onRetry, { ghost: true }) : null,
+        onRetry ? button(retryLabel, onRetry, { ghost: true }) : null,
         button('回到校園', onBack),
       ),
     ),
