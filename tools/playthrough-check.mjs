@@ -113,10 +113,11 @@ for (const id of games) {
 if (!errors) console.log(`  ✓ ${[...games].join('、')} 都有檔案和 run()`);
 
 // ---------- 從頭玩到尾 ----------
-function play(college, i) {
+function play(college, i, commuter = false) {
   const loseMagpie = i % 2 === 1; // 一半的學院輸掉藍鵲小遊戲（要補辦），一半贏（拿回來）
   store.clear();
-  state.newGame(college.id);
+  state.newGame(college.id, commuter);
+  if (commuter && state.main().some(q => q.id === 'dorm_lottery')) fail('通勤路線仍要求申請住宿');
   let pos = { map: 'down', ...mapStart('down') };
   let steps = 0;
   const log = [];
@@ -152,7 +153,9 @@ function play(college, i) {
       }
       const sides = state.activeSides();
       if (!sides.length) return fail(`${college.name}：「${main.title}」需要 ${main.requireFlag}，但沒有支線可以拿到`);
-      doQuest(sides[0]);
+      const next = state.nextObjective();
+      if (next.setFlag !== main.requireFlag) return fail('導航沒有指向解鎖主線的體檢站');
+      doQuest(next);
       continue;
     }
     if (!doQuest(main)) return;
@@ -167,7 +170,7 @@ function play(college, i) {
   const wantBadges = 5 + SIDE_QUESTS.filter((q) => q.badge && d.done.includes(q.id)).length; // 5 章＋支線徽章
   if (d.badges.length !== wantBadges) fail(`${college.name}：徽章 ${d.badges.length} 個（應該 ${wantBadges} 個）`);
   if (!triedLocked) fail(`${college.name}：沒有遇到「沒體檢被停權」的關卡`);
-  const leftSides = SIDE_QUESTS.filter((q) => !d.done.includes(q.id) && (!q.needFlag || d.flags[q.needFlag]));
+  const leftSides = SIDE_QUESTS.filter((q) => !(commuter && q.id === 'dorm_life') && !d.done.includes(q.id) && (!q.needFlag || d.flags[q.needFlag]));
   if (leftSides.length) fail(`${college.name}：支線沒解鎖或沒做完：${leftSides.map((q) => q.title).join('、')}`);
   if (!/^NCCU-\d{6}$/.test(state.clearCode())) fail(`${college.name}：通關碼格式不對`);
   if (!d.items.includes('學生證')) fail(`${college.name}：通關時背包裡沒有學生證`);
@@ -180,7 +183,9 @@ function play(college, i) {
 
 console.log('【從頭玩到尾】');
 const before = errors;
-COLLEGES.forEach(play);
+COLLEGES.forEach((college, index) => play(college, index));
+console.log('【資管通勤路線】');
+play(COLLEGES[0], 0, true);
 if (errors === before) console.log('  ✓ 四個學院都能通關');
 
 // ---------- 舊存檔 ----------

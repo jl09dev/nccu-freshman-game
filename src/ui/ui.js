@@ -13,15 +13,18 @@ export function showTitle(onStart) {
   const box = $('title');
   const list = $('college-list');
   list.innerHTML = '';
+  function start(college) {
+    if (state.hasSave() && !window.confirm('開始新旅程會取代這台裝置的進度，確定重新開始？')) return;
+    state.newGame(college, $('living-route').value === 'commute');
+    box.hidden = true;
+    onStart();
+  }
+  $('mis-start').onclick = () => start('commerce');
   COLLEGES.forEach((c) => {
     const b = document.createElement('button');
     b.className = 'pixel-btn';
     b.textContent = c.name;
-    b.onclick = () => {
-      state.newGame(c.id);
-      box.hidden = true;
-      onStart();
-    };
+    b.onclick = () => start(c.id);
     list.appendChild(b);
   });
 
@@ -91,12 +94,12 @@ export function advanceDialog() {
 
 // ---------- 左上角任務提示 ----------
 export function updateHud() {
-  const q = state.currentMain();
-  const sides = state.activeSides();
-  $('hud-chapter').textContent = q ? CHAPTERS[q.chapter].title : '全部完成！';
+  const q = state.nextObjective();
+  $('hud-chapter').textContent = q ? (state.data.commuter && q.chapter === 2 ? '第2章 通勤探路' : CHAPTERS[q.chapter || state.currentMain().chapter].title) : '全部完成！';
   $('hud-quest').textContent = q ? `▶ ${q.title}` : '▶ 恭喜成為政大人';
   $('hud-hint').textContent = q ? q.hint : `通關碼：${state.clearCode()}`;
-  $('hud-side').textContent = sides.length ? `支線：${sides.map((s) => s.title).join('、')}` : '';
+  $('hud-side').textContent = '';
+  $('guide-go').hidden = !q;
 }
 
 // ---------- 任務清單 ----------
@@ -114,7 +117,7 @@ export function toggleLog(force) {
       const cur = state.currentMain() && state.currentMain().id === q.id;
       return `<li class="${done ? 'done' : cur ? 'current' : 'locked'}">${done ? '✔' : cur ? '▶' : '・'} ${
         CHAPTERS[q.chapter].title.split(' ')[0]
-      }｜${done || cur ? q.title : '？？？'}</li>`;
+      }｜${q.title}</li>`;
     })
     .join('');
   const sides = state
@@ -127,7 +130,7 @@ export function toggleLog(force) {
   const items = state.data.items.length ? state.data.items.join('、') : '空空的';
 
   $('log-body').innerHTML = `
-    <h3>主線</h3><ul>${rows}</ul>
+    <h2>我的任務</h2><p>${state.nextObjective()?.hint || '五章都已完成，可以繼續逛校園或翻閱手冊。'}</p><h3>入學路線</h3><ul>${rows}</ul>
     ${sides ? `<h3>支線</h3><ul>${sides}</ul>` : ''}
     <h3>徽章</h3><div>${badges}</div>
     <h3>背包</h3><div>${items}</div>`;

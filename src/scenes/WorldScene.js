@@ -24,6 +24,10 @@ export class WorldScene extends Phaser.Scene {
 
     const d = state.data;
     this.loadMap(d.map, d.x, d.y, d.dir);
+    const guideButton = document.getElementById('guide-go');
+    guideButton.disabled = false;
+    guideButton.onclick = () => this.visitObjective();
+    this.events.once('shutdown', () => { guideButton.onclick = null; guideButton.disabled = true; });
     updateHud();
     this.scale.on('resize', () => this.cameras.main.setZoom(this.zoomForScreen()));
 
@@ -203,6 +207,7 @@ export class WorldScene extends Phaser.Scene {
       input.pressA;
     input.pressA = false;
 
+    if (document.querySelector('#handbook[open], #log:not([hidden]), #bag:not([hidden]), #minimap.big:not([hidden])') || foodmapOpen()) return;
     if (dialogOpen()) {
       if (pressA) advanceDialog();
       return;
@@ -220,6 +225,23 @@ export class WorldScene extends Phaser.Scene {
     else if (k.LEFT.isDown || k.A.isDown) dir = 'left';
     else if (k.RIGHT.isDown || k.D.isDown) dir = 'right';
     if (dir) this.step(dir);
+  }
+
+  // 帶到門前再走原本的互動流程，進度仍由任務和小遊戲決定。
+  visitObjective() {
+    if (!this.sys.isActive() || this.busy || this.moving || dialogOpen() || foodmapOpen()) return;
+    const quest = state.nextObjective();
+    const target = quest && findTarget(quest.target);
+    if (!target) return;
+    const map = buildMap(target.map);
+    const x = target.x + (target.kind === 'building' ? Math.floor(target.w / 2) : 0);
+    const y = target.y + (target.kind === 'building' ? target.h - 1 : 0);
+    for (const [dir, [dx, dy]] of Object.entries(VEC)) {
+      if (!walkable(map, x - dx, y - dy)) continue;
+      this.loadMap(target.map, x - dx, y - dy, dir);
+      this.interact();
+      return;
+    }
   }
 
   step(dir) {
@@ -280,7 +302,7 @@ export class WorldScene extends Phaser.Scene {
       this.marker.destroy();
       this.marker = null;
     }
-    const q = state.currentMain();
+    const q = state.nextObjective();
     const found = q && findTarget(q.target);
     if (!found || found.map !== this.map.key) return;
     // 會走動的 NPC（室友）：箭頭跟著他現在的位置
@@ -487,6 +509,10 @@ export class WorldScene extends Phaser.Scene {
     const base = this.pendingQuest;
     this.pendingQuest = null;
     if (!base) return;
+    if (result?.deferred) {
+      toast('已回到校園。再訪任務地點就能重新練習。');
+      return;
+    }
     // 小遊戲贏／輸結果不同（例如藍鵲：贏了拿回學生證，輸了要補辦）
     const o = base.outcomes && base.outcomes[result && result.success === false ? 'lose' : 'win'];
     const quest = o ? { ...base, ...o } : base;
@@ -500,6 +526,7 @@ export class WorldScene extends Phaser.Scene {
     this.refreshMarker();
     minimap.draw();
     play(quest.give ? 'item' : 'quest');
+    if (!quest.give && !badge && !quest.finale && state.nextObjective()) toast('下一步：' + state.nextObjective().title);
     if (quest.give) toast(`獲得道具：${quest.give}`, quest.give);
     if (badge)
       setTimeout(
@@ -513,7 +540,7 @@ export class WorldScene extends Phaser.Scene {
       say([
         '🎉 恭喜通關！',
         `你的通關碼是 ${state.clearCode()}`,
-        '（拿這組通關碼去課堂上換小禮物吧！）',
+        '學姊：明天出門前看一次課表、班別和教室。碰到問題，右上角的手冊還在，隨時都能查。',
       ]);
     }
     // 檢查有沒有新的支線解鎖（needFlag 沒打開的不算，例如學生證拿回來就不用補辦）

@@ -1,0 +1,43 @@
+/* 新生從封面、校園到查問題的共用閱讀樣式。 */
+html, body { touch-action: auto; }
+#game, #touch { touch-action: none; }
+#minigame { touch-action: pan-x pan-y; }
+.center, #handbook { touch-action: pan-y; overscroll-behavior: contain; }
+#title { width: min(92vw, 440px); padding: 20px; text-align: left; }
+#title h1 { color: #254b43; }
+.arrival-art { display: flex; align-items: end; justify-content: center; background: #dce6d0; border-bottom: 4px solid #6d826c; height: 74px; gap: 4px; }
+.arrival-art img { max-width: 31%; height: auto; image-rendering: pixelated; }
+.arrival-kicker { color: #36594d; font-weight: bold; margin: 14px 0 2px; }
+.route-choice { display: grid; gap: 4px; font-size: 14px; font-weight: bold; }
+.route-choice select { min-height: 44px; font: inherit; padding: 6px; border: 1px solid #758478; background: #fffdf3; }
+#title > button { display: block; width: 100%; margin: 8px 0; }
+.other-routes summary, #handbook summary { min-height: 44px; padding: 10px 2px; cursor: pointer; }
+.pixel-btn { min-height: 44px; }
+#mg-leave { display: block; margin: 20px auto 2px; font-size: 13px; }
+#minigame:has(.mg-result) #mg-leave { display: none; }
+#hud { background: #183b32f2; max-width: min(43vw, 330px); }
+#guide-go { pointer-events: auto; margin-top: 6px; background: #ffe4a3; color: #312a22; border-color: #7c6139; box-shadow: none; }
+#hud-side:empty { display: none; }
+#dialog .dialog-prompt { display: block; text-align: right; font-size: 12px; color: #645742; }
+#dialog { padding-bottom: 8px; }
+#handbook { padding: 0 18px 18px; width: min(92vw, 600px); max-height: 84dvh; border: 3px solid #3b463a; border-radius: 8px; background: #fffbee; color: #28382f; overflow: auto; user-select: text; }
+#handbook::backdrop { background: #112a24b8; }
+#handbook header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 10px 0; background: #fffbee; border-bottom: 2px solid #b9bd9d; }
+#handbook header h2 { margin: 0; }
+#handbook label { display: block; margin-top: 12px; font-weight: bold; }
+#guide-search { width: 100%; font: inherit; min-height: 44px; padding: 8px; margin: 6px 0; }
+#handbook details { border-bottom: 1px solid #c9c5ae; }
+#handbook small { display: inline-block; margin: 0 8px; color: #446a58; }
+#handbook li { margin-bottom: 8px; line-height: 1.55; }
+#handbook a { display: inline-block; padding: 10px 0; color: #235d81; }
+#guide-route { padding-left: 20px; }
+body:has(#log:not([hidden]), #bag:not([hidden]), #minigame:not([hidden]), #foodmap:not([hidden]), #dialog:not([hidden]), #minimap.big:not([hidden])) :is(#guide-go, #top-btns) { visibility: hidden; }
+body:has(#minigame:not([hidden]), #log:not([hidden]), #bag:not([hidden]), #foodmap:not([hidden])) #touch { visibility: hidden; }
+@media (max-width: 560px) {
+  #top-btns { left: 8px; right: auto; top: 6px; }
+  #hud { top: 57px; max-width: 62vw; }
+  #hud-hint { line-height: 1.35; }
+  #minimap:not(.big) { top: 57px; width: 31vw; }
+}
+@media (max-height: 500px) { .arrival-art { display: none; } }
+@media (prefers-reduced-motion: reduce) { .blink { animation: none; } }

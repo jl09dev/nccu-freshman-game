@@ -2,12 +2,13 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>政大新生大冒險</title>
   <meta name="claude:search" content="像素風格的校園角色扮演遊戲，玩家扮演大學新生，在俯視角地圖上一格一格走動，找 NPC 對話接任務。介面有對話框、任務清單、徽章和手機方向鍵，類似寶可夢 GBA 版的走地圖玩法。">
   <meta name="theme-color" content="#1d2b1f">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="src/ui/foodmap.css">
+  <link rel="stylesheet" href="src/ui/onboarding.css">
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 </head>
 <body>
@@ -15,11 +16,16 @@
 
   <!-- 開始畫面 -->
   <section id="title" class="panel center" hidden>
-    <h1>政大新生大冒險</h1>
-    <p>解任務，學會大一新生的必備技能！</p>
-    <p class="small">你是哪個學院的新生？</p>
-    <div id="college-list" class="grid"></div>
+    <div class="arrival-art" aria-hidden="true"><img src="assets/buildings/admin.png" alt=""><img src="assets/buildings/siwei.png" alt=""><img src="assets/buildings/commerce.png" alt=""></div>
+    <p class="arrival-kicker">政治大學 · 資訊管理學系</p><h1>政大新生大冒險</h1>
+    <p>從校門口的公車站出發，跟學姊查學號、排第一張課表，一起走到開學第一堂課。</p>
+    <label class="route-choice">我的開學生活
+      <select id="living-route"><option value="dorm">住宿：申請床位、搬進宿舍</option><option value="commute">通勤：認站牌、先走一趟教室</option></select>
+    </label>
+    <button id="mis-start" class="pixel-btn">開始資管新生之旅</button>
     <button id="continue-btn" class="pixel-btn ghost" hidden>繼續上次的進度</button>
+    <button class="pixel-btn ghost" data-handbook>先翻新生手冊</button>
+    <details class="other-routes"><summary>選擇其他學院路線</summary><div id="college-list" class="grid"></div></details>
     <p class="small muted">電腦：方向鍵／WASD 移動，空白鍵互動，M 看地圖，B 開背包，F 看美食<br>手機：下方按鈕</p>
   </section>
 
@@ -28,7 +34,7 @@
     <div id="hud-chapter"></div>
     <div id="hud-quest"></div>
     <div id="hud-hint"></div>
-    <div id="hud-side"></div>
+    <div id="hud-side"></div><button id="guide-go" class="pixel-btn" disabled>帶我去任務地點</button>
   </aside>
 
   <!-- 右上角按鈕 -->
@@ -36,7 +42,7 @@
     <button id="btn-map" class="pixel-btn">地圖</button>
     <button id="btn-log" class="pixel-btn">任務</button>
     <button id="btn-bag" class="pixel-btn" aria-label="背包">🎒</button>
-    <button id="btn-reset" class="pixel-btn ghost">重新開始</button>
+    <button data-handbook class="pixel-btn ghost">手冊</button>
   </div>
 
   <!-- 小地圖（點一下放大） -->
@@ -48,13 +54,14 @@
   <!-- 對話框 -->
   <section id="dialog" class="panel" hidden>
     <p id="dialog-text"></p>
-    <span class="blink">▼</span>
+    <span class="dialog-prompt">點對話框或按空白鍵繼續 ▸</span>
   </section>
 
   <!-- 任務清單 -->
   <section id="log" class="panel center" hidden>
     <div id="log-body"></div>
     <div class="log-btns">
+      <button id="btn-reset" class="pixel-btn ghost">重新開始</button>
       <button id="btn-food" class="pixel-btn ghost">🍜 美食地圖</button>
       <button id="sound-btn" class="pixel-btn ghost">🔊 音效：開</button>
       <button id="log-close" class="pixel-btn">關閉</button>
@@ -75,9 +82,10 @@
       <h2 id="mg-title"></h2>
       <p id="mg-wip" class="small muted">🚧 小遊戲製作中，之後會做成：</p>
       <p id="mg-plan"></p>
-      <button id="mg-done" class="pixel-btn">先跳過，算完成</button>
+      <button id="mg-done" class="pixel-btn">返回校園，稍後再試</button>
     </div>
     <div id="mg-root" hidden></div>
+    <button id="mg-leave" class="pixel-btn ghost" hidden>先回校園，稍後重試</button>
   </section>
 
   <!-- 政大美食地圖（src/ui/foodmap.js，資料在 src/data/food.js） -->
@@ -96,6 +104,13 @@
     <div class="fm-close-row"><button id="fm-close" class="pixel-btn">關閉</button></div>
   </section>
 
+  <dialog id="handbook" aria-labelledby="guide-title">
+    <header><h2 id="guide-title">新生手冊</h2><button id="guide-close" class="pixel-btn ghost">關閉</button></header>
+    <details><summary>我的五章入學路線</summary><ol id="guide-route"></ol></details>
+    <label for="guide-search">我遇到什麼問題？</label>
+    <input id="guide-search" type="search" placeholder="例如：灌檔、繳費、Moodle">
+    <div id="guide-answers"></div>
+  </dialog>
   <div id="toast" hidden></div>
   <!-- 走到建築門口附近跳出來的介紹（src/data/building_info.js） -->
   <div id="bld-info" hidden><b id="bld-info-name"></b><span id="bld-info-text"></span></div>
@@ -108,7 +123,7 @@
       <button data-dir="right" class="right" aria-label="右">▶</button>
       <button data-dir="down" class="down" aria-label="下">▼</button>
     </div>
-    <button id="btn-a" aria-label="互動">A</button>
+    <button id="btn-a" aria-label="與面前的人或建築互動">互動</button>
   </div>
 
   <script type="module" src="src/main.js"></script>

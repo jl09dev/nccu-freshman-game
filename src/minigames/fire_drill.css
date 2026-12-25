@@ -1,31 +1,63 @@
-.fd-question { font-size: 16px; font-weight: bold; text-align: center; margin: 8px 0 12px; }
-.fd-answers { display: grid; gap: 8px; }
-.fd-answers .mg-btn { width: 100%; text-align: left; white-space: normal; }
-.fd-status { text-align: center; font-weight: bold; margin: 4px 0 8px; }
-.fd-board {
-  display: grid; gap: 2px; max-width: 480px; margin: 0 auto; padding: 4px;
-  background: #3b2a20; border-radius: 6px;
+.fd-scene h2, .fd-scene h3 {
+  margin: 0.5em 0;
 }
-.fd-cell {
-  position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
-  font-size: clamp(14px, 4vw, 24px); line-height: 1;
+
+.fd-route {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+  margin: 12px 0;
+  list-style: none;
+  border: 2px solid #534839;
+  background: #fffbea;
 }
-.fd-cell.wall { background: #6e5b4b; }
-.fd-cell.floor { background: #e9dcc0; }
-.fd-cell.door { background: #c89b6a; }
-.fd-cell.fire { background: #f3a46b; }
-.fd-cell.elev { background: #a9b3c1; }
-.fd-cell.exit { background: #7fcf86; }
-.fd-cell.smoke::after {
-  content: ''; position: absolute; inset: 0; background: rgba(70, 70, 80, 0.62);
-  animation: fd-smoke 1.6s ease-in-out infinite alternate;
+
+.fd-route li {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 8px 2px;
+  color: #534839;
 }
-@keyframes fd-smoke { from { opacity: 0.75; } to { opacity: 1; } }
-.fd-me { position: relative; z-index: 1; }
-.fd-help { text-align: center; font-size: 14px; margin: 8px 0; }
-.fd-pad {
-  display: grid; grid-template-columns: repeat(3, minmax(56px, 90px)); gap: 6px;
-  justify-content: center; margin-top: 6px;
+
+.fd-route [aria-current="step"] {
+  background: #245644;
+  color: white;
+  font-weight: bold;
+  box-shadow: inset 0 -4px #ebc366;
 }
-.fd-pad .mg-btn { margin: 0; min-height: 52px; touch-action: manipulation; }
-.fd-pad .mg-btn.on { background: #f4d35e; }
+
+/* 三扇宿舍門、階梯和集合旗依序標出疏散路線。 */
+.fd-icon {
+  display: block;
+  width: 48px;
+  height: 28px;
+}
+
+.fd-route li:first-child .fd-icon {
+  border-bottom: 3px solid;
+  background: repeating-linear-gradient(90deg, currentColor 0 10px, transparent 10px 16px) left bottom / 100% 22px no-repeat;
+}
+
+.fd-route li:nth-child(2) .fd-icon {
+  background: currentColor;
+  clip-path: polygon(0 0,25% 0,25% 25%,50% 25%,50% 50%,75% 50%,75% 75%,100% 75%,100% 100%,0 100%);
+}
+
+.fd-route li:last-child .fd-icon {
+  width: 22px;
+  border-left: 3px solid;
+  background: currentColor;
+  clip-path: polygon(0 0,100% 0,75% 25%,100% 50%,14% 50%,14% 100%,0 100%);
+}
+
+.fd-options {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 4px;
+}
+
+.fd-options button {
+  min-height: 44px;
+  white-space: normal;
+}

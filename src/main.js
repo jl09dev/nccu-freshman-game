@@ -2,11 +2,13 @@ import { BootScene } from './scenes/BootScene.js';
 import { WorldScene } from './scenes/WorldScene.js';
 import { MinigameScene } from './scenes/MinigameScene.js';
 import { showTitle, setupTouch } from './ui/ui.js';
+import { setupHandbook } from './ui/handbook.js';
 import { setupMinimap } from './ui/minimap.js';
 import { setupFoodmap } from './ui/foodmap.js';
 import { unlockOnFirstInput } from './ui/sound.js';
 
 setupTouch();
+setupHandbook();
 unlockOnFirstInput();
 
 showTitle(() => {

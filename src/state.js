@@ -4,9 +4,10 @@ import { mainQuests, SIDE_QUESTS, CHAPTERS } from './data/quests.js';
 
 const KEY = 'nccu-freshman-save-v1';
 
-function fresh(college) {
+function fresh(college, commuter) {
   return {
     college,
+    commuter,
     map: 'down',
     x: null,
     y: null,
@@ -30,7 +31,7 @@ function migrate(d) {
   }
   // 主線中間插了新任務（例如開場的搭公車）時，
   // 舊存檔的 questIndex 會對錯任務，所以重新算：第一個還沒做的主線任務
-  const list = mainQuests(d.college);
+  const list = mainQuests(d.college, d.commuter);
   const idx = list.findIndex((q) => !d.done.includes(q.id));
   d.questIndex = idx === -1 ? list.length : idx;
 }
@@ -57,8 +58,8 @@ export const state = {
     return this.data;
   },
 
-  newGame(college) {
-    this.data = fresh(college);
+  newGame(college, commuter = false) {
+    this.data = fresh(college, commuter);
     this.save();
   },
 
@@ -81,11 +82,19 @@ export const state = {
 
   // ---------- 任務 ----------
   main() {
-    return mainQuests(this.data.college);
+    return mainQuests(this.data.college, this.data.commuter);
   },
 
   currentMain() {
     return this.main()[this.data.questIndex] || null;
+  },
+
+  nextObjective() {
+    const main = this.currentMain();
+    if (main?.requireFlag && !this.data.flags[main.requireFlag]) {
+      return this.activeSides().find(q => q.setFlag === main.requireFlag) || main;
+    }
+    return main;
   },
 
   isDone(id) {
@@ -93,9 +102,11 @@ export const state = {
   },
 
   activeSides() {
-    return SIDE_QUESTS.filter(
-      (q) => this.isDone(q.unlockAfter) && !this.isDone(q.id) && (!q.needFlag || this.data.flags[q.needFlag]),
-    );
+    return SIDE_QUESTS.filter(q => {
+      let prerequisite = q.unlockAfter;
+      if (this.data.commuter && ['magpie', 'lunch_invite'].includes(q.id)) prerequisite = 'commute_scout';
+      return this.isDone(prerequisite) && !this.isDone(q.id) && (!q.needFlag || this.data.flags[q.needFlag]);
+    });
   },
 
   // ---------- 道具 ----------
@@ -128,7 +139,7 @@ export const state = {
       while (this.currentMain() && this.isDone(this.currentMain().id)) this.data.questIndex += 1;
       const next = this.currentMain();
       if (!next || next.chapter !== quest.chapter) {
-        badge = CHAPTERS[quest.chapter].badge;
+        badge = quest.chapter === 2 && this.data.commuter ? '通勤探路者' : CHAPTERS[quest.chapter].badge;
         if (!this.data.badges.includes(badge)) this.data.badges.push(badge);
       }
     }

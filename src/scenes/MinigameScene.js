@@ -52,6 +52,9 @@ export class MinigameScene extends Phaser.Scene {
     root.innerHTML = '';
     box.hidden = false;
 
+    const leave = document.getElementById('mg-leave');
+    leave.hidden = true;
+    leave.onclick = () => this.done({ id, deferred: true });
     const file = `../minigames/${id}.js`;
     // 1. 一般載入
     // 2. 失敗就加時間戳記再載一次（避開瀏覽器留著的舊快取）
@@ -67,6 +70,7 @@ export class MinigameScene extends Phaser.Scene {
         // run 可以回傳一個清理函式（例如移除鍵盤監聽、停掉計時器）
         const cleanup = mod.run(root, (result) => this.done({ id, success: true, ...result }), { quest });
         if (typeof cleanup === 'function') this.cleanup = cleanup;
+        leave.hidden = false;
       })
       .catch(async (err) => {
         console.error(err);
@@ -94,7 +98,7 @@ export class MinigameScene extends Phaser.Scene {
     // 「小遊戲製作中」那行只在真的還沒做時顯示
     const wip = document.getElementById('mg-wip');
     if (wip) wip.hidden = Boolean(error);
-    document.getElementById('mg-done').onclick = () => this.done({ id, success: true, skipped: true });
+    document.getElementById('mg-done').onclick = () => this.done({ id, deferred: true });
   }
 
   done(result) {
@@ -111,6 +115,7 @@ export class MinigameScene extends Phaser.Scene {
     box.hidden = true;
     box.classList.remove('running');
     document.getElementById('mg-root').innerHTML = '';
+    document.getElementById('mg-leave').hidden = true;
     this.scene.stop();
     this.scene.resume('World', result);
   }
